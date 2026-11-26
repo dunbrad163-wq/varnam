@@ -1,0 +1,12 @@
+{
+  "name": "varnam",
+  "version": "1.0.0",
+  "description": "Varnam Restaurant & Bar Web Application",
+  "main": "script.js",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "keywords": ["restaurant", "food", "dining", "bar"],
+  "author": "Varnam",
+  "license": "ISC"
+}
