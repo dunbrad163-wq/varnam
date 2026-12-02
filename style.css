@@ -23,7 +23,9 @@ body {
     font-family: "Hanken Grotesk", sans-serif;
 }
 
-button, input, select {
+button,
+input,
+select {
     font: inherit;
 }
 
@@ -48,10 +50,8 @@ button {
 
 .brand {
     background:
-        linear-gradient(
-            rgba(64, 43, 12, 0.68),
-            rgba(64, 43, 12, 0.86)
-        ),
+        linear-gradient(rgba(64, 43, 12, 0.68),
+            rgba(64, 43, 12, 0.86)),
         url("varanam.jpg") center/cover no-repeat;
 
     background-color: var(--gold-dark);
@@ -105,7 +105,7 @@ button {
 }
 
 .hours {
-    border-top: 1px solid rgba(255,255,255,0.3);
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
     padding-top: 18px;
     font-size: 0.9rem;
 }
@@ -163,7 +163,7 @@ input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--gold-dark);
-    box-shadow: 0 0 0 3px rgba(184,134,43,0.25);
+    box-shadow: 0 0 0 3px rgba(184, 134, 43, 0.25);
 }
 
 input:focus-visible,
@@ -681,6 +681,7 @@ button:focus-visible {
         font-size: 0.8rem;
     }
 }
+
 .menu-categories {
     display: flex;
     flex-wrap: wrap;
@@ -736,8 +737,13 @@ button:focus-visible {
     background: currentColor;
 }
 
-.diet-dot.veg { color: #2E7D32; }
-.diet-dot.nonveg { color: #B3261E; }
+.diet-dot.veg {
+    color: #2E7D32;
+}
+
+.diet-dot.nonveg {
+    color: #B3261E;
+}
 
 /* Age confirmation in cart */
 .age-box {
@@ -775,4 +781,460 @@ input[type="checkbox"]:focus-visible {
     .dash-card:hover {
         transform: none;
     }
+}
+
+/* ==========================================================================
+   PUBLIC LANDING PAGE STYLES
+   ========================================================================== */
+
+.landing-container {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+}
+
+.landing-nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 250, 240, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.landing-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.landing-nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: color 0.2s ease;
+}
+
+.landing-nav-links a:hover {
+    color: var(--gold-dark);
+}
+
+.landing-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.88rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s ease;
+}
+
+.btn-primary-sm {
+    background: var(--gold-dark);
+    color: #fff;
+}
+
+.btn-primary-sm:hover {
+    background: var(--gold-deep);
+}
+
+.btn-alt-sm {
+    background: transparent;
+    border: 1.5px solid var(--gold-dark);
+    color: var(--gold-dark);
+}
+
+.btn-alt-sm:hover {
+    background: var(--gold-dark);
+    color: #fff;
+}
+
+.landing-hero {
+    position: relative;
+    background: linear-gradient(rgba(56, 42, 24, 0.72), rgba(56, 42, 24, 0.88)),
+                url("varanam.jpg") center/cover no-repeat;
+    color: var(--cream);
+    padding: 90px 24px 80px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.landing-hero-content {
+    max-width: 780px;
+}
+
+.landing-hero h1 {
+    font-family: "Young Serif", serif;
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    line-height: 1.15;
+    margin: 12px 0 18px;
+    color: #FFF8E1;
+}
+
+.landing-hero p {
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    opacity: 0.95;
+    color: var(--cream);
+}
+
+.hero-cta-group {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+}
+
+.btn-hero-primary {
+    background: var(--gold-light);
+    color: var(--gold-deep);
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.btn-hero-primary:hover {
+    background: #FFF;
+    transform: translateY(-2px);
+}
+
+.btn-hero-secondary {
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    color: #FFF;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.btn-hero-secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: #FFF;
+}
+
+.hero-badges-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.9rem;
+    color: #FFE082;
+}
+
+/* Story & Features */
+.landing-section {
+    padding: 70px 24px;
+    max-width: 1140px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.section-head {
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+.section-head h2 {
+    font-size: 2.4rem;
+    margin: 8px 0;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+}
+
+.feature-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(94, 63, 14, 0.05);
+}
+
+.feature-icon {
+    font-size: 2.6rem;
+    margin-bottom: 14px;
+    display: block;
+}
+
+.feature-card h3 {
+    font-family: "Young Serif", serif;
+    color: var(--gold-dark);
+    margin: 0 0 10px 0;
+    font-size: 1.35rem;
+}
+
+.feature-card p {
+    color: var(--grey);
+    line-height: 1.6;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Gallery Grid */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.gallery-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(94, 63, 14, 0.06);
+    transition: transform 0.2s ease;
+}
+
+.gallery-card:hover {
+    transform: translateY(-4px);
+}
+
+.gallery-card-img {
+    height: 180px;
+    background: linear-gradient(135deg, #7A531B, #382A18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFE082;
+    font-size: 3.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.gallery-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.gallery-card:hover .gallery-card-img img {
+    transform: scale(1.06);
+}
+
+.gallery-card-body {
+    padding: 16px 20px;
+}
+
+.gallery-card-body h4 {
+    margin: 0 0 6px 0;
+    color: var(--gold-dark);
+    font-size: 1.15rem;
+}
+
+.gallery-card-body p {
+    margin: 0;
+    color: var(--grey);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+/* Location & Contact Section */
+.location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+@media (max-width: 768px) {
+    .location-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.info-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 4px 16px rgba(94, 63, 14, 0.06);
+}
+
+.info-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.info-item-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+}
+
+.info-item h4 {
+    margin: 0 0 4px 0;
+    color: var(--gold-dark);
+    font-size: 1.05rem;
+}
+
+.info-item p {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.direct-actions-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.btn-call {
+    background: var(--gold-dark);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s ease;
+}
+
+.btn-call:hover {
+    background: var(--gold-deep);
+}
+
+.btn-whatsapp {
+    background: #25D366;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s ease;
+}
+
+.btn-whatsapp:hover {
+    background: #1EBE5D;
+}
+
+.map-wrapper {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    height: 100%;
+    min-height: 360px;
+    box-shadow: 0 4px 16px rgba(94, 63, 14, 0.06);
+}
+
+.map-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    border: none;
+}
+
+/* Floating WhatsApp Quick Action Button */
+.whatsapp-floating-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #25D366;
+    color: #fff;
+    border-radius: 50px;
+    padding: 12px 20px;
+    box-shadow: 0 4px 18px rgba(37, 211, 102, 0.45);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    z-index: 999;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-floating-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 22px rgba(37, 211, 102, 0.6);
+}
+
+/* Landing Footer */
+.landing-footer {
+    background: var(--gold-dark);
+    color: var(--cream);
+    padding: 36px 24px;
+    margin-top: auto;
+    border-top: 2px solid var(--gold-light);
+}
+
+.landing-footer-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.landing-footer-links {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.landing-footer-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.88rem;
+    opacity: 0.85;
+}
+
+.landing-footer-links a:hover {
+    opacity: 1;
+    text-decoration: underline;
 }

@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Varnam | Admin & Staff Dashboard</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
-    <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
         .admin-layout {
@@ -77,9 +81,20 @@
         }
 
         @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(46, 125, 50, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 8px rgba(46, 125, 50, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+            }
         }
 
         .admin-nav-tabs {
@@ -173,13 +188,40 @@
             text-transform: uppercase;
         }
 
-        .status-Placed { background: #FFF3E0; color: #E65100; }
-        .status-Preparing { background: #E1F5FE; color: #0277BD; }
-        .status-Ready { background: #EDE7F6; color: #512DA8; }
-        .status-Completed { background: #E8F5E9; color: #2E7D32; }
-        .status-Cancelled { background: #FFEBEE; color: #C62828; }
-        .status-Requested { background: #FFF8E1; color: #F57F17; }
-        .status-Confirmed { background: #E8F5E9; color: #2E7D32; }
+        .status-Placed {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .status-Preparing {
+            background: #E1F5FE;
+            color: #0277BD;
+        }
+
+        .status-Ready {
+            background: #EDE7F6;
+            color: #512DA8;
+        }
+
+        .status-Completed {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .status-Cancelled {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .status-Requested {
+            background: #FFF8E1;
+            color: #F57F17;
+        }
+
+        .status-Confirmed {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
 
         .items-table {
             width: 100%;
@@ -248,7 +290,8 @@
             overflow: hidden;
         }
 
-        .menu-table th, .menu-table td {
+        .menu-table th,
+        .menu-table td {
             padding: 14px 18px;
             text-align: left;
             border-bottom: 1px solid rgba(217, 189, 130, 0.4);
@@ -268,8 +311,15 @@
             cursor: pointer;
         }
 
-        .toggle-on { background: #E8F5E9; color: #2E7D32; }
-        .toggle-off { background: #FFEBEE; color: #C62828; }
+        .toggle-on {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .toggle-off {
+            background: #FFEBEE;
+            color: #C62828;
+        }
 
         #loadingOverlay {
             position: fixed;
@@ -281,749 +331,1152 @@
             justify-content: center;
             z-index: 9999;
         }
+
+        .admin-auth-gate {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--cream);
+        }
+
+        .admin-auth-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px 28px;
+            box-shadow: 0 4px 20px rgba(94, 63, 14, 0.08);
+        }
     </style>
 </head>
+
 <body>
 
-<div id="loadingOverlay">
-    <div class="logo" style="font-size: 2.2rem; margin-bottom: 16px;">
-        <span class="dot"></span> Varnam Admin
+    <div id="loadingOverlay">
+        <div class="logo" style="font-size: 2.2rem; margin-bottom: 16px;">
+            <span class="dot"></span> Varnam Admin
+        </div>
+        <p class="sub">Verifying administrator credentials...</p>
     </div>
-    <p class="sub">Verifying administrator credentials...</p>
-</div>
 
-<div class="admin-layout" id="adminContent" style="display: none;">
-
-    <!-- TOP HEADER -->
-    <header class="admin-header">
-        <div>
-            <div class="logo">
-                <span class="dot"></span> Varnam
+    <div id="adminAuthGate" class="admin-auth-gate" style="display: none;">
+        <div class="admin-auth-box">
+            <div class="logo" style="font-size: 1.7rem; margin-bottom: 18px;">
+                <span class="dot"></span> Varnam Admin
             </div>
-            <p class="eyebrow" style="margin-top: 4px;">MANAGEMENT & ORDERS PORTAL</p>
-        </div>
 
-        <div class="admin-header-right">
-            <div class="realtime-badge" id="realtimeBadge">
-                <span class="pulse-dot"></span> <span id="realtimeStatusText">Connecting...</span>
+            <div id="adminLoginPanel" style="display: none;">
+                <h2 style="font-size: 1.6rem;">Administrator Sign In</h2>
+                <p class="sub" style="margin-bottom: 16px;">Sign in with an account that has administrator permissions.</p>
+                <form id="adminLoginForm">
+                    <label for="adminLoginEmail">Email</label>
+                    <input type="email" id="adminLoginEmail" placeholder="admin@example.com" required>
+
+                    <label for="adminLoginPassword">Password</label>
+                    <div class="field" style="margin-bottom: 18px;">
+                        <input type="password" id="adminLoginPassword" required>
+                        <button type="button" class="toggle" id="adminShowPassword">Show</button>
+                    </div>
+
+                    <button type="submit" class="btn" id="adminLoginSubmit">Log in to Admin Portal</button>
+                    <p class="msg" id="adminLoginMessage" aria-live="polite"></p>
+                </form>
+                <div style="margin-top: 14px; text-align: center;">
+                    <a href="index.html" class="text-button" style="text-decoration: none;">← Return to Restaurant Website</a>
+                </div>
             </div>
-            <span id="adminName" style="font-weight: 600;">Admin</span>
-            <a href="index.html" class="pbtn" style="text-decoration: none;">View Site</a>
-            <button type="button" class="btn alt" id="adminLogout" style="padding: 8px 16px;">Log out</button>
-        </div>
-    </header>
 
-    <!-- LIVE ALERT BANNER (VN-023: Chime & banner on new orders) -->
-    <div class="alert-banner" id="liveAlertBanner">
-        <span id="liveAlertText">New order received!</span>
-        <button type="button" class="text-button" id="dismissAlert">Dismiss</button>
+            <div id="adminDeniedPanel" style="display: none;">
+                <h2 style="font-size: 1.6rem; color: #C62828;">Access Denied</h2>
+                <p class="sub" id="adminDeniedText" style="margin-bottom: 18px;">
+                    This account does not have administrator permissions.
+                </p>
+                <button type="button" class="btn" id="adminSwitchAccountBtn" style="margin-bottom: 10px;">
+                    Sign out &amp; switch account
+                </button>
+                <a href="index.html" class="btn alt" style="display: block; text-align: center; text-decoration: none;">
+                    Return to Restaurant Website
+                </a>
+            </div>
+        </div>
     </div>
 
-    <!-- ERROR BANNER (VN-025) -->
-    <div class="error-banner" id="adminErrorBanner">
-        <span id="adminErrorText">Failed to load data.</span>
-        <button type="button" class="btn" id="adminRetryBtn" style="padding: 6px 14px;">Retry</button>
+    <div class="admin-layout" id="adminContent" style="display: none;">
+
+        <!-- TOP HEADER -->
+        <header class="admin-header">
+            <div>
+                <div class="logo">
+                    <span class="dot"></span> Varnam
+                </div>
+                <p class="eyebrow" style="margin-top: 4px;">MANAGEMENT & ORDERS PORTAL</p>
+            </div>
+
+            <div class="admin-header-right">
+                <div class="realtime-badge" id="realtimeBadge">
+                    <span class="pulse-dot"></span> <span id="realtimeStatusText">Connecting...</span>
+                </div>
+                <span id="adminName" style="font-weight: 600;">Admin</span>
+                <a href="index.html" class="pbtn" style="text-decoration: none;">View Site</a>
+                <button type="button" class="btn alt" id="adminLogout" style="padding: 8px 16px;">Log out</button>
+            </div>
+        </header>
+
+        <!-- LIVE ALERT BANNER (VN-023: Chime & banner on new orders) -->
+        <div class="alert-banner" id="liveAlertBanner">
+            <span id="liveAlertText">New order received!</span>
+            <button type="button" class="text-button" id="dismissAlert">Dismiss</button>
+        </div>
+
+        <!-- ERROR BANNER (VN-025) -->
+        <div class="error-banner" id="adminErrorBanner">
+            <span id="adminErrorText">Failed to load data.</span>
+            <button type="button" class="btn" id="adminRetryBtn" style="padding: 6px 14px;">Retry</button>
+        </div>
+
+        <!-- TABS -->
+        <nav class="admin-nav-tabs">
+            <button type="button" class="admin-tab active" data-tab="orders">Orders (<span
+                    id="ordersCount">0</span>)</button>
+            <button type="button" class="admin-tab" data-tab="reservations">Reservations (<span
+                    id="reservationsCount">0</span>)</button>
+            <button type="button" class="admin-tab" data-tab="menu">Menu Inventory</button>
+            <button type="button" class="admin-tab" data-tab="customers">Customer Profiles (<span
+                    id="customersCount">0</span>)</button>
+        </nav>
+
+        <!-- TAB 1: ORDERS -->
+        <section id="tab-orders">
+            <div class="filters-bar">
+                <span>Status:</span>
+                <button type="button" class="filter-chip active" data-status="All">All</button>
+                <button type="button" class="filter-chip" data-status="Placed">Placed</button>
+                <button type="button" class="filter-chip" data-status="Preparing">Preparing</button>
+                <button type="button" class="filter-chip" data-status="Ready">Ready</button>
+                <button type="button" class="filter-chip" data-status="Completed">Completed</button>
+                <button type="button" class="filter-chip" data-status="Cancelled">Cancelled</button>
+
+                <span style="margin-left: 10px;">Date:</span>
+                <button type="button" class="filter-chip active" data-order-date="Today">Today</button>
+                <button type="button" class="filter-chip" data-order-date="All">All Time</button>
+
+                <input type="search" id="orderSearch" class="search-box" placeholder="🔍 Search Order # or Customer...">
+            </div>
+
+            <div class="grid-cards" id="ordersGrid"></div>
+        </section>
+
+        <!-- TAB 2: RESERVATIONS -->
+        <section id="tab-reservations" style="display: none;">
+            <div class="filters-bar">
+                <span>Status:</span>
+                <button type="button" class="filter-chip active" data-res-status="All">All</button>
+                <button type="button" class="filter-chip" data-res-status="Requested">Requested</button>
+                <button type="button" class="filter-chip" data-res-status="Confirmed">Confirmed</button>
+                <button type="button" class="filter-chip" data-res-status="Cancelled">Cancelled</button>
+
+                <input type="search" id="reservationSearch" class="search-box" placeholder="🔍 Search Name or Phone...">
+            </div>
+
+            <div class="grid-cards" id="reservationsGrid"></div>
+        </section>
+
+        <!-- TAB 3: MENU INVENTORY -->
+        <section id="tab-menu" style="display: none;">
+            <table class="menu-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Dish / Drink</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Diet / Type</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="menuInventoryBody"></tbody>
+            </table>
+        </section>
+
+        <!-- TAB 4: CUSTOMER PROFILES (VN-074: Admin DOB Correction Screen) -->
+        <section id="tab-customers" style="display: none;">
+            <div class="filters-bar">
+                <input type="search" id="customerSearch" class="search-box" style="min-width: 280px;" placeholder="🔍 Search Customer Name or ID...">
+            </div>
+
+            <table class="menu-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Role</th>
+                        <th>Date of Birth</th>
+                        <th>Age Status</th>
+                        <th>Terms Accepted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+            </table>
+        </section>
+
     </div>
 
-    <!-- TABS -->
-    <nav class="admin-nav-tabs">
-        <button type="button" class="admin-tab active" data-tab="orders">Orders (<span id="ordersCount">0</span>)</button>
-        <button type="button" class="admin-tab" data-tab="reservations">Reservations (<span id="reservationsCount">0</span>)</button>
-        <button type="button" class="admin-tab" data-tab="menu">Menu Inventory</button>
-    </nav>
-
-    <!-- TAB 1: ORDERS -->
-    <section id="tab-orders">
-        <div class="filters-bar">
-            <span>Status:</span>
-            <button type="button" class="filter-chip active" data-status="All">All</button>
-            <button type="button" class="filter-chip" data-status="Placed">Placed</button>
-            <button type="button" class="filter-chip" data-status="Preparing">Preparing</button>
-            <button type="button" class="filter-chip" data-status="Ready">Ready</button>
-            <button type="button" class="filter-chip" data-status="Completed">Completed</button>
-            <button type="button" class="filter-chip" data-status="Cancelled">Cancelled</button>
-
-            <span style="margin-left: 10px;">Date:</span>
-            <button type="button" class="filter-chip active" data-order-date="Today">Today</button>
-            <button type="button" class="filter-chip" data-order-date="All">All Time</button>
-
-            <input type="search" id="orderSearch" class="search-box" placeholder="🔍 Search Order # or Customer...">
+    <!-- DOB CORRECTION MODAL (VN-074) -->
+    <div id="dobModal" style="display: none; position: fixed; inset: 0; background: rgba(56, 42, 24, 0.6); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 28px; width: 90%; max-width: 440px; box-shadow: 0 4px 24px rgba(0,0,0,0.25);">
+            <h3 style="margin-top: 0; color: var(--gold-dark); font-family: 'Young Serif', serif; font-size: 1.4rem;">Correct Date of Birth</h3>
+            <p class="sub" id="dobModalCustomer" style="margin-bottom: 16px; font-weight: 600;"></p>
+            <label for="adminDobInput" style="display: block; font-weight: 600; margin-bottom: 8px;">New Date of Birth:</label>
+            <input type="date" id="adminDobInput" style="width: 100%; padding: 10px; margin-bottom: 16px; border: 1.5px solid var(--border); border-radius: 8px;">
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn alt" id="dobModalCancel" style="width: auto; padding: 8px 18px;">Cancel</button>
+                <button type="button" class="btn" id="dobModalSave" style="width: auto; padding: 8px 18px;">Save DOB</button>
+            </div>
         </div>
+    </div>
 
-        <div class="grid-cards" id="ordersGrid"></div>
-    </section>
+    <!-- VN-029: Pinned Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.min.js"></script>
+    <script src="supabase-config.js"></script>
+    <script>
+        const CONFIG = window.VARNAM_CONFIG || {};
+        const SUPABASE_URL = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_URL !== "YOUR_PROJECT_URL")
+            ? CONFIG.SUPABASE_URL
+            : "https://pgkbodkcriymqcgokhqi.supabase.co";
+        const SUPABASE_ANON_KEY = (CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== "YOUR_ANON_KEY")
+            ? CONFIG.SUPABASE_ANON_KEY
+            : "sb_publishable_pVuI63DDpziCBg_ja9NjHA__l1DGXCq";
 
-    <!-- TAB 2: RESERVATIONS -->
-    <section id="tab-reservations" style="display: none;">
-        <div class="filters-bar">
-            <span>Status:</span>
-            <button type="button" class="filter-chip active" data-res-status="All">All</button>
-            <button type="button" class="filter-chip" data-res-status="Requested">Requested</button>
-            <button type="button" class="filter-chip" data-res-status="Confirmed">Confirmed</button>
-            <button type="button" class="filter-chip" data-res-status="Cancelled">Cancelled</button>
+        const isConfigured = SUPABASE_URL !== "YOUR_PROJECT_URL" && SUPABASE_ANON_KEY !== "YOUR_ANON_KEY";
+        const db = (window.supabase && isConfigured)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
 
-            <input type="search" id="reservationSearch" class="search-box" placeholder="🔍 Search Name or Phone...">
-        </div>
+        let allOrders = [];
+        let allReservations = [];
+        let allMenuItems = [];
+        let currentOrderStatusFilter = "All";
+        let currentOrderDateFilter = "Today";
+        let orderSearchQuery = "";
+        let currentResStatusFilter = "All";
+        let reservationSearchQuery = "";
 
-        <div class="grid-cards" id="reservationsGrid"></div>
-    </section>
+        const inrFormatter = new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 0
+        });
 
-    <!-- TAB 3: MENU INVENTORY -->
-    <section id="tab-menu" style="display: none;">
-        <table class="menu-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Dish / Drink</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Diet / Type</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="menuInventoryBody"></tbody>
-        </table>
-    </section>
-
-</div>
-
-<!-- VN-029: Pinned Supabase CDN -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/dist/umd/supabase.min.js"></script>
-<script src="supabase-config.js"></script>
-<script>
-    const CONFIG = window.VARNAM_CONFIG || {};
-    const SUPABASE_URL = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_URL !== "YOUR_PROJECT_URL") 
-        ? CONFIG.SUPABASE_URL 
-        : "https://pgkbodkcriymqcgokhqi.supabase.co";
-    const SUPABASE_ANON_KEY = (CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== "YOUR_ANON_KEY") 
-        ? CONFIG.SUPABASE_ANON_KEY 
-        : "sb_publishable_pVuI63DDpziCBg_ja9NjHA__l1DGXCq";
-
-    const isConfigured = SUPABASE_URL !== "YOUR_PROJECT_URL" && SUPABASE_ANON_KEY !== "YOUR_ANON_KEY";
-    const db = (window.supabase && isConfigured) 
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) 
-        : null;
-
-    let allOrders = [];
-    let allReservations = [];
-    let allMenuItems = [];
-    let currentOrderStatusFilter = "All";
-    let currentOrderDateFilter = "Today";
-    let orderSearchQuery = "";
-    let currentResStatusFilter = "All";
-    let reservationSearchQuery = "";
-
-    const inrFormatter = new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 0
-    });
-
-    // VN-023: Reusable AudioContext Singleton for alerts
-    let audioCtx = null;
-    function playAlertChime() {
-        try {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // VN-023: Reusable AudioContext Singleton for alerts
+        let audioCtx = null;
+        function playAlertChime() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            } catch (e) {
+                console.log("Audio chime playback blocked or unavailable.");
             }
-            if (audioCtx.state === "suspended") {
-                audioCtx.resume();
-            }
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15); // A5
-            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.6);
-        } catch (e) {
-            console.log("Audio chime playback blocked or unavailable.");
         }
-    }
 
-    function showAlert(msg) {
-        playAlertChime();
-        const banner = document.getElementById("liveAlertBanner");
-        document.getElementById("liveAlertText").textContent = msg;
-        banner.style.display = "flex";
-    }
+        function showAlert(msg) {
+            playAlertChime();
+            const banner = document.getElementById("liveAlertBanner");
+            document.getElementById("liveAlertText").textContent = msg;
+            banner.style.display = "flex";
+        }
 
-    document.getElementById("dismissAlert").onclick = () => {
-        document.getElementById("liveAlertBanner").style.display = "none";
-    };
+        document.getElementById("dismissAlert").onclick = () => {
+            document.getElementById("liveAlertBanner").style.display = "none";
+        };
 
-    function showAdminError(msg) {
-        const banner = document.getElementById("adminErrorBanner");
-        document.getElementById("adminErrorText").textContent = msg;
-        banner.style.display = "flex";
-    }
+        function showAdminError(msg) {
+            const banner = document.getElementById("adminErrorBanner");
+            document.getElementById("adminErrorText").textContent = msg;
+            banner.style.display = "flex";
+        }
 
-    function hideAdminError() {
-        document.getElementById("adminErrorBanner").style.display = "none";
-    }
+        function hideAdminError() {
+            document.getElementById("adminErrorBanner").style.display = "none";
+        }
 
-    document.getElementById("adminRetryBtn").onclick = () => {
-        hideAdminError();
-        loadOrders();
-        loadReservations();
-        loadMenuItems();
-    };
+        document.getElementById("adminRetryBtn").onclick = () => {
+            hideAdminError();
+            loadOrders();
+            loadReservations();
+            loadMenuItems();
+        };
 
-    // CHECK ADMIN AUTH
-    async function checkAdminAuth() {
-        if (!isConfigured || !db) {
-            document.getElementById("loadingOverlay").innerHTML = `
+        function showAdminAuthPanel(mode, message = "") {
+            document.getElementById("loadingOverlay").style.display = "none";
+            document.getElementById("adminContent").style.display = "none";
+            document.getElementById("adminAuthGate").style.display = "flex";
+            document.getElementById("adminLoginPanel").style.display = mode === "login" ? "block" : "none";
+            document.getElementById("adminDeniedPanel").style.display = mode === "denied" ? "block" : "none";
+            if (mode === "denied" && message) {
+                document.getElementById("adminDeniedText").textContent = message;
+            }
+        }
+
+        // CHECK ADMIN AUTH
+        async function checkAdminAuth() {
+            if (!isConfigured || !db) {
+                document.getElementById("loadingOverlay").innerHTML = `
                 <div class="logo"><span class="dot"></span> Varnam Admin</div>
                 <p style="color: #c62828; margin: 16px 0;">Supabase credentials not configured in <code>supabase-config.js</code>.</p>
                 <a href="index.html" class="btn">Return to Website</a>
             `;
-            return false;
-        }
-
-        try {
-            const { data: { session } } = await db.auth.getSession();
-            if (!session) {
-                alert("Please log in with an administrator account.");
-                window.location.href = "index.html";
                 return false;
             }
 
-            const { data: profile, error } = await db
-                .from("profiles")
-                .select("*")
-                .eq("id", session.user.id)
-                .single();
+            try {
+                const { data: { session } } = await db.auth.getSession();
+                if (!session) {
+                    showAdminAuthPanel("login");
+                    return false;
+                }
 
-            if (error || !profile || !profile.is_admin) {
-                alert("Access Denied: You must be an administrator to view this page.");
-                window.location.href = "index.html";
+                const { data: profile, error } = await db
+                    .from("profiles")
+                    .select("*")
+                    .eq("id", session.user.id)
+                    .single();
+
+                if (error || !profile || !profile.is_admin) {
+                    const acctLabel = session.user.email || "this account";
+                    const reason = error
+                        ? `Could not verify administrator permissions for ${acctLabel} (${error.message}).`
+                        : `Signed in as ${acctLabel}, but this profile does not have administrator permissions (is_admin is false).`;
+                    showAdminAuthPanel("denied", reason);
+                    return false;
+                }
+
+                document.getElementById("adminName").textContent = profile.name + " (Admin)";
+                document.getElementById("adminAuthGate").style.display = "none";
+                document.getElementById("loadingOverlay").style.display = "none";
+                document.getElementById("adminContent").style.display = "block";
+                return true;
+            } catch (e) {
+                console.error("Auth check failed:", e);
+                showAdminAuthPanel("login");
+                document.getElementById("adminLoginMessage").textContent = "Unable to verify session. Please sign in again.";
                 return false;
             }
-
-            document.getElementById("adminName").textContent = profile.name + " (Admin)";
-            document.getElementById("loadingOverlay").style.display = "none";
-            document.getElementById("adminContent").style.display = "block";
-            return true;
-        } catch (e) {
-            console.error("Auth check failed:", e);
-            alert("Authentication check failed. Returning to main site.");
-            window.location.href = "index.html";
-            return false;
         }
-    }
 
-    // TAB NAVIGATION
-    document.querySelectorAll(".admin-tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-            document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
-            tab.classList.add("active");
+        // TAB NAVIGATION
+        document.querySelectorAll(".admin-tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
 
-            const target = tab.dataset.tab;
-            document.getElementById("tab-orders").style.display = target === "orders" ? "block" : "none";
-            document.getElementById("tab-reservations").style.display = target === "reservations" ? "block" : "none";
-            document.getElementById("tab-menu").style.display = target === "menu" ? "block" : "none";
-        });
-    });
-
-    // --------------------------------------------------------------------------
-    // ORDERS LOGIC (VN-012, VN-027, VN-042)
-    // --------------------------------------------------------------------------
-    async function loadOrders() {
-        if (!db) return;
-        try {
-            const { data, error } = await db
-                .from("orders")
-                .select("*, order_items(*), profiles(name)")
-                .order("created_at", { ascending: false });
-
-            if (error) {
-                console.error("Orders load error:", error);
-                showAdminError("Unable to load orders: " + error.message);
-                return;
-            }
-
-            hideAdminError();
-            allOrders = data || [];
-            document.getElementById("ordersCount").textContent = allOrders.length;
-            renderOrders();
-        } catch (e) {
-            console.error(e);
-            showAdminError("Orders request failed. Check internet connection.");
-        }
-    }
-
-    function isToday(isoString) {
-        if (!isoString) return false;
-        const date = new Date(isoString);
-        const today = new Date();
-        return date.toDateString() === today.toDateString();
-    }
-
-    function renderOrders() {
-        const container = document.getElementById("ordersGrid");
-        container.replaceChildren();
-
-        const filtered = allOrders.filter(o => {
-            const matchesStatus = currentOrderStatusFilter === "All" || o.status === currentOrderStatusFilter;
-            const matchesDate = currentOrderDateFilter === "All" || isToday(o.created_at);
-            const matchesSearch = !orderSearchQuery ||
-                String(o.id).includes(orderSearchQuery) ||
-                (o.profiles?.name && o.profiles.name.toLowerCase().includes(orderSearchQuery)) ||
-                (o.table_number && o.table_number.toLowerCase().includes(orderSearchQuery));
-            return matchesStatus && matchesDate && matchesSearch;
+                const target = tab.dataset.tab;
+                document.getElementById("tab-orders").style.display = target === "orders" ? "block" : "none";
+                document.getElementById("tab-reservations").style.display = target === "reservations" ? "block" : "none";
+                document.getElementById("tab-menu").style.display = target === "menu" ? "block" : "none";
+                document.getElementById("tab-customers").style.display = target === "customers" ? "block" : "none";
+            });
         });
 
-        if (filtered.length === 0) {
-            const p = document.createElement("p");
-            p.className = "sub";
-            p.textContent = "No orders found matching the selected criteria.";
-            container.appendChild(p);
-            return;
-        }
+        // --------------------------------------------------------------------------
+        // ORDERS LOGIC (VN-012, VN-027, VN-042)
+        // --------------------------------------------------------------------------
+        async function loadOrders() {
+            if (!db) return;
+            try {
+                const { data, error } = await db
+                    .from("orders")
+                    .select("*, order_items(*), profiles(name)")
+                    .order("created_at", { ascending: false });
 
-        filtered.forEach(order => {
-            const card = document.createElement("div");
-            card.className = "admin-card";
-
-            const head = document.createElement("div");
-            head.className = "admin-card-head";
-
-            const left = document.createElement("div");
-            const title = document.createElement("h3");
-            title.style.margin = "0 0 4px 0";
-            const typeStr = order.order_type === "Dine-in"
-                ? ` [Dine-in · ${order.table_number || 'No Table'}]`
-                : " [Takeaway]";
-            title.textContent = `Order #${order.id}${typeStr}`;
-
-            const customer = document.createElement("p");
-            customer.style.margin = "0";
-            customer.style.color = "var(--gold-dark)";
-            customer.style.fontWeight = "600";
-            customer.textContent = "Customer: " + (order.profiles?.name || "Guest");
-
-            const timeP = document.createElement("small");
-            timeP.style.color = "var(--grey)";
-            timeP.textContent = new Date(order.created_at).toLocaleString("en-IN", {
-                timeZone: "Asia/Kolkata",
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
-
-            left.append(title, customer, timeP);
-
-            const badge = document.createElement("span");
-            badge.className = `status-badge status-${order.status}`;
-            badge.textContent = order.status;
-
-            head.append(left, badge);
-
-            // Items table
-            const table = document.createElement("table");
-            table.className = "items-table";
-            (order.order_items || []).forEach(item => {
-                const tr = document.createElement("tr");
-                const tdName = document.createElement("td");
-                tdName.textContent = `${item.name} × ${item.quantity}`;
-                const tdPrice = document.createElement("td");
-                tdPrice.textContent = inrFormatter.format(item.price * item.quantity);
-                tr.append(tdName, tdPrice);
-                table.appendChild(tr);
-            });
-
-            if (order.notes) {
-                const noteDiv = document.createElement("div");
-                noteDiv.style.fontSize = "0.85rem";
-                noteDiv.style.color = "var(--grey)";
-                noteDiv.style.margin = "6px 0";
-                noteDiv.textContent = "Notes: " + order.notes;
-                table.appendChild(noteDiv);
-            }
-
-            const totalDiv = document.createElement("div");
-            totalDiv.style.display = "flex";
-            totalDiv.style.justifyContent = "space-between";
-            totalDiv.style.alignItems = "center";
-            totalDiv.style.marginTop = "8px";
-            totalDiv.innerHTML = `<strong>Total:</strong> <strong style="font-size: 1.15rem; color: var(--gold-dark);">${inrFormatter.format(order.total)}</strong>`;
-
-            // Actions dropdown (VN-042: State machine validation)
-            const actions = document.createElement("div");
-            actions.className = "admin-card-actions";
-            actions.innerHTML = `<span>Update Status:</span>`;
-
-            const select = document.createElement("select");
-            select.className = "status-select";
-
-            // Valid status transitions
-            const transitions = {
-                "Placed": ["Placed", "Preparing", "Cancelled"],
-                "Preparing": ["Preparing", "Ready", "Cancelled"],
-                "Ready": ["Ready", "Completed", "Cancelled"],
-                "Completed": ["Completed"],
-                "Cancelled": ["Cancelled"]
-            };
-
-            const options = transitions[order.status] || ["Placed", "Preparing", "Ready", "Completed", "Cancelled"];
-            options.forEach(st => {
-                const opt = document.createElement("option");
-                opt.value = st;
-                opt.textContent = st;
-                if (order.status === st) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            if (order.status === "Completed" || order.status === "Cancelled") {
-                select.disabled = true;
-                select.style.opacity = "0.7";
-            }
-
-            select.addEventListener("change", async () => {
-                const newStatus = select.value;
-                if (newStatus === "Cancelled" && !confirm(`Are you sure you want to cancel Order #${order.id}?`)) {
-                    select.value = order.status;
+                if (error) {
+                    console.error("Orders load error:", error);
+                    showAdminError("Unable to load orders: " + error.message);
                     return;
                 }
 
-                const { error } = await db.from("orders").update({ status: newStatus }).eq("id", order.id);
-                if (error) {
-                    alert("Error updating order: " + error.message);
-                    select.value = order.status;
-                } else {
-                    order.status = newStatus;
-                    renderOrders();
-                }
+                hideAdminError();
+                allOrders = data || [];
+                document.getElementById("ordersCount").textContent = allOrders.length;
+                renderOrders();
+            } catch (e) {
+                console.error(e);
+                showAdminError("Orders request failed. Check internet connection.");
+            }
+        }
+
+        function isToday(isoString) {
+            if (!isoString) return false;
+            const date = new Date(isoString);
+            const today = new Date();
+            return date.toDateString() === today.toDateString();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById("ordersGrid");
+            container.replaceChildren();
+
+            const filtered = allOrders.filter(o => {
+                const matchesStatus = currentOrderStatusFilter === "All" || o.status === currentOrderStatusFilter;
+                const matchesDate = currentOrderDateFilter === "All" || isToday(o.created_at);
+                const matchesSearch = !orderSearchQuery ||
+                    String(o.id).includes(orderSearchQuery) ||
+                    (o.profiles?.name && o.profiles.name.toLowerCase().includes(orderSearchQuery)) ||
+                    (o.table_number && o.table_number.toLowerCase().includes(orderSearchQuery));
+                return matchesStatus && matchesDate && matchesSearch;
             });
 
-            actions.appendChild(select);
-
-            card.append(head, table, totalDiv, actions);
-            container.appendChild(card);
-        });
-    }
-
-    // Filter Chips for Orders
-    document.querySelectorAll("[data-status]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll("[data-status]").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            currentOrderStatusFilter = btn.dataset.status;
-            renderOrders();
-        });
-    });
-
-    document.querySelectorAll("[data-order-date]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll("[data-order-date]").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            currentOrderDateFilter = btn.dataset.orderDate;
-            renderOrders();
-        });
-    });
-
-    document.getElementById("orderSearch").addEventListener("input", event => {
-        orderSearchQuery = event.target.value.trim().toLowerCase();
-        renderOrders();
-    });
-
-    // --------------------------------------------------------------------------
-    // RESERVATIONS LOGIC (VN-021, VN-022)
-    // --------------------------------------------------------------------------
-    async function loadReservations() {
-        if (!db) return;
-        try {
-            const { data, error } = await db
-                .from("reservations")
-                .select("*, profiles(name)")
-                .order("reservation_date", { ascending: false })
-                .order("reservation_time", { ascending: false });
-
-            if (error) {
-                console.error("Reservations load error:", error);
-                showAdminError("Unable to load reservations: " + error.message);
+            if (filtered.length === 0) {
+                const p = document.createElement("p");
+                p.className = "sub";
+                p.textContent = "No orders found matching the selected criteria.";
+                container.appendChild(p);
                 return;
             }
 
-            hideAdminError();
-            allReservations = data || [];
-            document.getElementById("reservationsCount").textContent = allReservations.length;
-            renderReservations();
-        } catch (e) {
-            console.error(e);
-            showAdminError("Reservations request failed.");
-        }
-    }
+            filtered.forEach(order => {
+                const card = document.createElement("div");
+                card.className = "admin-card";
 
-    function renderReservations() {
-        const container = document.getElementById("reservationsGrid");
-        container.replaceChildren();
+                const head = document.createElement("div");
+                head.className = "admin-card-head";
 
-        const filtered = allReservations.filter(r => {
-            const matchesStatus = currentResStatusFilter === "All" || r.status === currentResStatusFilter;
-            const matchesSearch = !reservationSearchQuery ||
-                (r.profiles?.name && r.profiles.name.toLowerCase().includes(reservationSearchQuery)) ||
-                (r.phone && r.phone.includes(reservationSearchQuery));
-            return matchesStatus && matchesSearch;
-        });
+                const left = document.createElement("div");
+                const title = document.createElement("h3");
+                title.style.margin = "0 0 4px 0";
+                const typeStr = order.order_type === "Dine-in"
+                    ? ` [Dine-in · ${order.table_number || 'No Table'}]`
+                    : " [Takeaway]";
+                title.textContent = `Order #${order.id}${typeStr}`;
 
-        if (filtered.length === 0) {
-            const p = document.createElement("p");
-            p.className = "sub";
-            p.textContent = "No reservations found matching the selected criteria.";
-            container.appendChild(p);
-            return;
-        }
+                const customer = document.createElement("p");
+                customer.style.margin = "0";
+                customer.style.color = "var(--gold-dark)";
+                customer.style.fontWeight = "600";
+                customer.textContent = "Customer: " + (order.profiles?.name || "Guest");
 
-        filtered.forEach(res => {
-            const card = document.createElement("div");
-            card.className = "admin-card";
+                const timeP = document.createElement("small");
+                timeP.style.color = "var(--grey)";
+                timeP.textContent = new Date(order.created_at).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                });
 
-            const head = document.createElement("div");
-            head.className = "admin-card-head";
+                left.append(title, customer, timeP);
 
-            const left = document.createElement("div");
-            const title = document.createElement("h3");
-            title.style.margin = "0 0 4px 0";
-            title.textContent = `${res.reservation_date} at ${res.reservation_time.slice(0, 5)}`;
+                const badge = document.createElement("span");
+                badge.className = `status-badge status-${order.status}`;
+                badge.textContent = order.status;
 
-            const guestP = document.createElement("p");
-            guestP.style.margin = "0";
-            guestP.style.color = "var(--gold-dark)";
-            guestP.style.fontWeight = "600";
-            const phoneStr = res.phone ? ` · 📞 ${res.phone}` : "";
-            guestP.textContent = `${res.profiles?.name || "Customer"} · ${res.guests} ${res.guests === 1 ? 'Guest' : 'Guests'}${phoneStr}`;
+                head.append(left, badge);
 
-            left.append(title, guestP);
+                // Items table
+                const table = document.createElement("table");
+                table.className = "items-table";
+                (order.order_items || []).forEach(item => {
+                    const tr = document.createElement("tr");
+                    const tdName = document.createElement("td");
+                    tdName.textContent = `${item.name} × ${item.quantity}`;
+                    const tdPrice = document.createElement("td");
+                    tdPrice.textContent = inrFormatter.format(item.price * item.quantity);
+                    tr.append(tdName, tdPrice);
+                    table.appendChild(tr);
+                });
 
-            if (res.special_requests) {
-                const reqP = document.createElement("small");
-                reqP.style.color = "var(--grey)";
-                reqP.style.display = "block";
-                reqP.style.marginTop = "4px";
-                reqP.textContent = "Special Request: " + res.special_requests;
-                left.appendChild(reqP);
-            }
-
-            const badge = document.createElement("span");
-            badge.className = `status-badge status-${res.status}`;
-            badge.textContent = res.status;
-
-            head.append(left, badge);
-
-            const actions = document.createElement("div");
-            actions.className = "admin-card-actions";
-
-            // VN-022: Display only valid actions for the reservation's current status
-            if (res.status === "Requested") {
-                const confirmBtn = document.createElement("button");
-                confirmBtn.className = "toggle-btn toggle-on";
-                confirmBtn.textContent = "Confirm Table";
-                confirmBtn.onclick = async () => {
-                    const { error } = await db.from("reservations").update({ status: "Confirmed" }).eq("id", res.id);
-                    if (!error) {
-                        res.status = "Confirmed";
-                        renderReservations();
-                    } else {
-                        alert(error.message);
-                    }
-                };
-
-                const cancelBtn = document.createElement("button");
-                cancelBtn.className = "toggle-btn toggle-off";
-                cancelBtn.textContent = "Cancel Booking";
-                cancelBtn.onclick = async () => {
-                    if (!confirm("Are you sure you want to cancel this reservation?")) return;
-                    const { error } = await db.from("reservations").update({ status: "Cancelled" }).eq("id", res.id);
-                    if (!error) {
-                        res.status = "Cancelled";
-                        renderReservations();
-                    } else {
-                        alert(error.message);
-                    }
-                };
-
-                actions.append(confirmBtn, cancelBtn);
-            } else if (res.status === "Confirmed") {
-                const cancelBtn = document.createElement("button");
-                cancelBtn.className = "toggle-btn toggle-off";
-                cancelBtn.textContent = "Cancel Booking";
-                cancelBtn.onclick = async () => {
-                    if (!confirm("Cancel this confirmed table reservation?")) return;
-                    const { error } = await db.from("reservations").update({ status: "Cancelled" }).eq("id", res.id);
-                    if (!error) {
-                        res.status = "Cancelled";
-                        renderReservations();
-                    } else {
-                        alert(error.message);
-                    }
-                };
-                actions.appendChild(cancelBtn);
-            } else {
-                const label = document.createElement("small");
-                label.style.color = "var(--grey)";
-                label.textContent = "Booking Cancelled";
-                actions.appendChild(label);
-            }
-
-            card.append(head, actions);
-            container.appendChild(card);
-        });
-    }
-
-    // Filter Chips for Reservations
-    document.querySelectorAll("[data-res-status]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll("[data-res-status]").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            currentResStatusFilter = btn.dataset.resStatus;
-            renderReservations();
-        });
-    });
-
-    document.getElementById("reservationSearch").addEventListener("input", event => {
-        reservationSearchQuery = event.target.value.trim().toLowerCase();
-        renderReservations();
-    });
-
-    // --------------------------------------------------------------------------
-    // MENU INVENTORY (VN-015: Protected against XSS using textContent)
-    // --------------------------------------------------------------------------
-    async function loadMenuItems() {
-        if (!db) return;
-        try {
-            const { data, error } = await db.from("menu_items").select("*").order("sort_order");
-            if (!error && data) {
-                allMenuItems = data;
-                renderMenuItems();
-            }
-        } catch (e) {
-            console.error(e);
-        }
-    }
-
-    function renderMenuItems() {
-        const tbody = document.getElementById("menuInventoryBody");
-        tbody.replaceChildren();
-
-        allMenuItems.forEach(item => {
-            const tr = document.createElement("tr");
-
-            const tdId = document.createElement("td");
-            tdId.textContent = item.id;
-
-            // VN-015: Safe DOM construction with textContent (No innerHTML)
-            const tdName = document.createElement("td");
-            const strongName = document.createElement("strong");
-            strongName.textContent = item.name;
-            const br = document.createElement("br");
-            const smallDesc = document.createElement("small");
-            smallDesc.style.color = "var(--grey)";
-            smallDesc.textContent = item.description || "";
-            tdName.append(strongName, br, smallDesc);
-
-            const tdCat = document.createElement("td");
-            tdCat.textContent = item.category;
-
-            const tdPrice = document.createElement("td");
-            tdPrice.textContent = inrFormatter.format(item.price);
-
-            const tdType = document.createElement("td");
-            tdType.textContent = item.is_alcohol ? "🍸 Alcohol" : (item.is_veg ? "🌱 Vegetarian" : "🍗 Non-Veg");
-
-            const tdStatus = document.createElement("td");
-            tdStatus.textContent = item.available ? "In Stock" : "Unavailable";
-            tdStatus.style.fontWeight = "600";
-            tdStatus.style.color = item.available ? "#2e7d32" : "#c62828";
-
-            const tdAction = document.createElement("td");
-            const toggle = document.createElement("button");
-            toggle.className = `toggle-btn ${item.available ? 'toggle-off' : 'toggle-on'}`;
-            toggle.textContent = item.available ? "Mark Out of Stock" : "Mark Available";
-
-            toggle.onclick = async () => {
-                const nextState = !item.available;
-                const { error } = await db.from("menu_items").update({ available: nextState }).eq("id", item.id);
-                if (!error) {
-                    item.available = nextState;
-                    renderMenuItems();
-                } else {
-                    alert("Failed to update menu item: " + error.message);
+                if (order.notes) {
+                    const noteDiv = document.createElement("div");
+                    noteDiv.style.fontSize = "0.85rem";
+                    noteDiv.style.color = "var(--grey)";
+                    noteDiv.style.margin = "6px 0";
+                    noteDiv.textContent = "Notes: " + order.notes;
+                    table.appendChild(noteDiv);
                 }
-            };
 
-            tdAction.appendChild(toggle);
-            tr.append(tdId, tdName, tdCat, tdPrice, tdType, tdStatus, tdAction);
-            tbody.appendChild(tr);
-        });
-    }
+                const breakdownDiv = document.createElement("div");
+                breakdownDiv.style.fontSize = "0.82rem";
+                breakdownDiv.style.color = "var(--grey)";
+                breakdownDiv.style.margin = "4px 0";
+                const sub = order.subtotal ? inrFormatter.format(order.subtotal) : inrFormatter.format(order.total / 1.05);
+                const tax = order.cgst ? inrFormatter.format(Number(order.cgst) + Number(order.sgst)) : inrFormatter.format(order.total - (order.total / 1.05));
+                breakdownDiv.textContent = `Subtotal: ${sub} | GST (5%): ${tax}`;
 
-    // --------------------------------------------------------------------------
-    // REALTIME SUBSCRIPTIONS (VN-023, VN-024)
-    // --------------------------------------------------------------------------
-    function updateRealtimeBadge(status) {
-        const badge = document.getElementById("realtimeBadge");
-        const text = document.getElementById("realtimeStatusText");
-        if (!badge || !text) return;
+                const totalDiv = document.createElement("div");
+                totalDiv.style.display = "flex";
+                totalDiv.style.justifyContent = "space-between";
+                totalDiv.style.alignItems = "center";
+                totalDiv.style.marginTop = "6px";
+                totalDiv.innerHTML = `<strong>Grand Total:</strong> <strong style="font-size: 1.15rem; color: var(--gold-dark);">${inrFormatter.format(order.total)}</strong>`;
 
-        if (status === "SUBSCRIBED") {
-            badge.className = "realtime-badge";
-            text.textContent = "Realtime Connected";
-        } else if (status === "CLOSED" || status === "CHANNEL_ERROR") {
-            badge.className = "realtime-badge disconnected";
-            text.textContent = "Realtime Disconnected";
-        } else {
-            badge.className = "realtime-badge connecting";
-            text.textContent = "Connecting...";
+                // Actions dropdown (VN-042: State machine validation)
+                const actions = document.createElement("div");
+                actions.className = "admin-card-actions";
+                actions.innerHTML = `<span>Update Status:</span>`;
+
+                const select = document.createElement("select");
+                select.className = "status-select";
+
+                // Valid status transitions
+                const transitions = {
+                    "Placed": ["Placed", "Preparing", "Cancelled"],
+                    "Preparing": ["Preparing", "Ready", "Cancelled"],
+                    "Ready": ["Ready", "Completed", "Cancelled"],
+                    "Completed": ["Completed"],
+                    "Cancelled": ["Cancelled"]
+                };
+
+                const options = transitions[order.status] || ["Placed", "Preparing", "Ready", "Completed", "Cancelled"];
+                options.forEach(st => {
+                    const opt = document.createElement("option");
+                    opt.value = st;
+                    opt.textContent = st;
+                    if (order.status === st) opt.selected = true;
+                    select.appendChild(opt);
+                });
+
+                if (order.status === "Completed" || order.status === "Cancelled") {
+                    select.disabled = true;
+                    select.style.opacity = "0.7";
+                }
+
+                select.addEventListener("change", async () => {
+                    const newStatus = select.value;
+                    if (newStatus === "Cancelled" && !confirm(`Are you sure you want to cancel Order #${order.id}?`)) {
+                        select.value = order.status;
+                        return;
+                    }
+
+                    const { error } = await db.from("orders").update({ status: newStatus }).eq("id", order.id);
+                    if (error) {
+                        alert("Error updating order: " + error.message);
+                        select.value = order.status;
+                    } else {
+                        order.status = newStatus;
+                        renderOrders();
+                    }
+                });
+
+                actions.appendChild(select);
+
+                card.append(head, table, totalDiv, actions);
+                container.appendChild(card);
+            });
         }
-    }
 
-    function setupRealtime() {
-        if (!db) return;
+        // Filter Chips for Orders
+        document.querySelectorAll("[data-status]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("[data-status]").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentOrderStatusFilter = btn.dataset.status;
+                renderOrders();
+            });
+        });
 
-        // VN-023: Alert banner and chime ONLY on new incoming INSERT events
-        db.channel("admin-orders-channel")
-            .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
-                showAlert(`⚡ New incoming order: Order #${payload.new.id}!`);
-                loadOrders();
-            })
-            .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
-                // Silently refresh without interrupting admin
-                loadOrders();
-            })
-            .subscribe(status => {
-                updateRealtimeBadge(status);
+        document.querySelectorAll("[data-order-date]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("[data-order-date]").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentOrderDateFilter = btn.dataset.orderDate;
+                renderOrders();
+            });
+        });
+
+        document.getElementById("orderSearch").addEventListener("input", event => {
+            orderSearchQuery = event.target.value.trim().toLowerCase();
+            renderOrders();
+        });
+
+        // --------------------------------------------------------------------------
+        // RESERVATIONS LOGIC (VN-021, VN-022)
+        // --------------------------------------------------------------------------
+        async function loadReservations() {
+            if (!db) return;
+            try {
+                const { data, error } = await db
+                    .from("reservations")
+                    .select("*, profiles(name)")
+                    .order("reservation_date", { ascending: false })
+                    .order("reservation_time", { ascending: false });
+
+                if (error) {
+                    console.error("Reservations load error:", error);
+                    showAdminError("Unable to load reservations: " + error.message);
+                    return;
+                }
+
+                hideAdminError();
+                allReservations = data || [];
+                document.getElementById("reservationsCount").textContent = allReservations.length;
+                renderReservations();
+            } catch (e) {
+                console.error(e);
+                showAdminError("Reservations request failed.");
+            }
+        }
+
+        function renderReservations() {
+            const container = document.getElementById("reservationsGrid");
+            container.replaceChildren();
+
+            const filtered = allReservations.filter(r => {
+                const matchesStatus = currentResStatusFilter === "All" || r.status === currentResStatusFilter;
+                const matchesSearch = !reservationSearchQuery ||
+                    (r.profiles?.name && r.profiles.name.toLowerCase().includes(reservationSearchQuery)) ||
+                    (r.phone && r.phone.includes(reservationSearchQuery));
+                return matchesStatus && matchesSearch;
             });
 
-        db.channel("admin-reservations-channel")
-            .on("postgres_changes", { event: "INSERT", schema: "public", table: "reservations" }, () => {
-                showAlert(`📅 New table reservation request received!`);
-                loadReservations();
-            })
-            .on("postgres_changes", { event: "UPDATE", schema: "public", table: "reservations" }, () => {
-                loadReservations();
-            })
-            .subscribe();
-    }
+            if (filtered.length === 0) {
+                const p = document.createElement("p");
+                p.className = "sub";
+                p.textContent = "No reservations found matching the selected criteria.";
+                container.appendChild(p);
+                return;
+            }
 
-    // LOGOUT
-    document.getElementById("adminLogout").onclick = async () => {
-        if (db) await db.auth.signOut();
-        window.location.href = "index.html";
-    };
+            filtered.forEach(res => {
+                const card = document.createElement("div");
+                card.className = "admin-card";
 
-    // BOOTSTRAP
-    (async function initAdmin() {
-        const authorized = await checkAdminAuth();
-        if (authorized) {
-            await Promise.all([loadOrders(), loadReservations(), loadMenuItems()]);
-            setupRealtime();
+                const head = document.createElement("div");
+                head.className = "admin-card-head";
+
+                const left = document.createElement("div");
+                const title = document.createElement("h3");
+                title.style.margin = "0 0 4px 0";
+                const eventBadge = res.event_type ? ` [🎉 ${res.event_type}]` : "";
+                title.textContent = `${res.reservation_date} at ${res.reservation_time.slice(0, 5)}${eventBadge}`;
+
+                const guestP = document.createElement("p");
+                guestP.style.margin = "0";
+                guestP.style.color = "var(--gold-dark)";
+                guestP.style.fontWeight = "600";
+                const phoneStr = res.phone ? ` · 📞 ${res.phone}` : "";
+                const largeTag = res.guests > 8 ? " (Large Group / Event)" : "";
+                guestP.textContent = `${res.profiles?.name || "Customer"} · ${res.guests} ${res.guests === 1 ? 'Guest' : 'Guests'}${largeTag}${phoneStr}`;
+
+                left.append(title, guestP);
+
+                if (res.special_requests) {
+                    const reqP = document.createElement("small");
+                    reqP.style.color = "var(--grey)";
+                    reqP.style.display = "block";
+                    reqP.style.marginTop = "4px";
+                    reqP.textContent = "Special Request: " + res.special_requests;
+                    left.appendChild(reqP);
+                }
+
+                const badge = document.createElement("span");
+                badge.className = `status-badge status-${res.status}`;
+                badge.textContent = res.status;
+
+                head.append(left, badge);
+
+                const actions = document.createElement("div");
+                actions.className = "admin-card-actions";
+
+                // VN-022: Display only valid actions for the reservation's current status
+                if (res.status === "Requested") {
+                    const confirmBtn = document.createElement("button");
+                    confirmBtn.className = "toggle-btn toggle-on";
+                    confirmBtn.textContent = "Confirm Table";
+                    confirmBtn.onclick = async () => {
+                        const { error } = await db.from("reservations").update({ status: "Confirmed" }).eq("id", res.id);
+                        if (!error) {
+                            res.status = "Confirmed";
+                            renderReservations();
+                        } else {
+                            alert(error.message);
+                        }
+                    };
+
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.className = "toggle-btn toggle-off";
+                    cancelBtn.textContent = "Cancel Booking";
+                    cancelBtn.onclick = async () => {
+                        if (!confirm("Are you sure you want to cancel this reservation?")) return;
+                        const { error } = await db.from("reservations").update({ status: "Cancelled" }).eq("id", res.id);
+                        if (!error) {
+                            res.status = "Cancelled";
+                            renderReservations();
+                        } else {
+                            alert(error.message);
+                        }
+                    };
+
+                    actions.append(confirmBtn, cancelBtn);
+                } else if (res.status === "Confirmed") {
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.className = "toggle-btn toggle-off";
+                    cancelBtn.textContent = "Cancel Booking";
+                    cancelBtn.onclick = async () => {
+                        if (!confirm("Cancel this confirmed table reservation?")) return;
+                        const { error } = await db.from("reservations").update({ status: "Cancelled" }).eq("id", res.id);
+                        if (!error) {
+                            res.status = "Cancelled";
+                            renderReservations();
+                        } else {
+                            alert(error.message);
+                        }
+                    };
+                    actions.appendChild(cancelBtn);
+                } else {
+                    const label = document.createElement("small");
+                    label.style.color = "var(--grey)";
+                    label.textContent = "Booking Cancelled";
+                    actions.appendChild(label);
+                }
+
+                card.append(head, actions);
+                container.appendChild(card);
+            });
         }
-    })();
-</script>
+
+        // Filter Chips for Reservations
+        document.querySelectorAll("[data-res-status]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("[data-res-status]").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentResStatusFilter = btn.dataset.resStatus;
+                renderReservations();
+            });
+        });
+
+        document.getElementById("reservationSearch").addEventListener("input", event => {
+            reservationSearchQuery = event.target.value.trim().toLowerCase();
+            renderReservations();
+        });
+
+        // --------------------------------------------------------------------------
+        // MENU INVENTORY (VN-015: Protected against XSS using textContent)
+        // --------------------------------------------------------------------------
+        async function loadMenuItems() {
+            if (!db) return;
+            try {
+                const { data, error } = await db.from("menu_items").select("*").order("sort_order");
+                if (!error && data) {
+                    allMenuItems = data;
+                    renderMenuItems();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderMenuItems() {
+            const tbody = document.getElementById("menuInventoryBody");
+            tbody.replaceChildren();
+
+            allMenuItems.forEach(item => {
+                const tr = document.createElement("tr");
+
+                const tdId = document.createElement("td");
+                tdId.textContent = item.id;
+
+                // VN-015: Safe DOM construction with textContent (No innerHTML)
+                const tdName = document.createElement("td");
+                const strongName = document.createElement("strong");
+                strongName.textContent = item.name;
+                const br = document.createElement("br");
+                const smallDesc = document.createElement("small");
+                smallDesc.style.color = "var(--grey)";
+                smallDesc.textContent = item.description || "";
+                tdName.append(strongName, br, smallDesc);
+
+                const tdCat = document.createElement("td");
+                tdCat.textContent = item.category;
+
+                const tdPrice = document.createElement("td");
+                tdPrice.textContent = inrFormatter.format(item.price);
+
+                const tdType = document.createElement("td");
+                tdType.textContent = item.is_alcohol ? "🍸 Alcohol" : (item.is_veg ? "🌱 Vegetarian" : "🍗 Non-Veg");
+
+                const tdStatus = document.createElement("td");
+                tdStatus.textContent = item.available ? "In Stock" : "Unavailable";
+                tdStatus.style.fontWeight = "600";
+                tdStatus.style.color = item.available ? "#2e7d32" : "#c62828";
+
+                const tdAction = document.createElement("td");
+                const toggle = document.createElement("button");
+                toggle.className = `toggle-btn ${item.available ? 'toggle-off' : 'toggle-on'}`;
+                toggle.textContent = item.available ? "Mark Out of Stock" : "Mark Available";
+
+                toggle.onclick = async () => {
+                    const nextState = !item.available;
+                    const { error } = await db.from("menu_items").update({ available: nextState }).eq("id", item.id);
+                    if (!error) {
+                        item.available = nextState;
+                        renderMenuItems();
+                    } else {
+                        alert("Failed to update menu item: " + error.message);
+                    }
+                };
+
+                tdAction.appendChild(toggle);
+                tr.append(tdId, tdName, tdCat, tdPrice, tdType, tdStatus, tdAction);
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --------------------------------------------------------------------------
+        // CUSTOMER PROFILES & DOB CORRECTION (VN-074)
+        // --------------------------------------------------------------------------
+        let allCustomers = [];
+        let customerSearchQuery = "";
+        let selectedCustomerForDob = null;
+
+        function calculateCustomerAge(dobString) {
+            if (!dobString) return null;
+            const dob = new Date(dobString);
+            if (isNaN(dob.getTime())) return null;
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        async function loadCustomers() {
+            if (!db) return;
+            try {
+                const { data, error } = await db
+                    .from("profiles")
+                    .select("*")
+                    .order("created_at", { ascending: false });
+
+                if (error) {
+                    console.error("Customers load error:", error);
+                    showAdminError("Unable to load customer profiles: " + error.message);
+                    return;
+                }
+
+                allCustomers = data || [];
+                document.getElementById("customersCount").textContent = allCustomers.length;
+                renderCustomers();
+            } catch (e) {
+                console.error(e);
+                showAdminError("Customer profiles request failed.");
+            }
+        }
+
+        function renderCustomers() {
+            const tbody = document.getElementById("customersTableBody");
+            tbody.replaceChildren();
+
+            const filtered = allCustomers.filter(c => {
+                if (!customerSearchQuery) return true;
+                const name = (c.name || "").toLowerCase();
+                const id = (c.id || "").toLowerCase();
+                return name.includes(customerSearchQuery) || id.includes(customerSearchQuery);
+            });
+
+            if (filtered.length === 0) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 6;
+                td.style.textAlign = "center";
+                td.style.padding = "24px";
+                td.className = "sub";
+                td.textContent = "No customers found matching the search criteria.";
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            filtered.forEach(customer => {
+                const tr = document.createElement("tr");
+
+                // Customer info
+                const tdName = document.createElement("td");
+                const strongName = document.createElement("strong");
+                strongName.textContent = customer.name || "Guest";
+                const smallId = document.createElement("small");
+                smallId.style.display = "block";
+                smallId.style.color = "var(--grey)";
+                const phoneLabel = customer.phone ? ` · 📞 ${customer.phone}` : "";
+                smallId.textContent = `ID: ${customer.id.slice(0, 8)}...${phoneLabel}`;
+                tdName.append(strongName, smallId);
+
+                // Role
+                const tdRole = document.createElement("td");
+                tdRole.textContent = customer.is_admin ? "👑 Admin" : "Customer";
+                tdRole.style.fontWeight = "600";
+                if (customer.is_admin) tdRole.style.color = "var(--gold-dark)";
+
+                // DOB
+                const tdDob = document.createElement("td");
+                tdDob.textContent = customer.date_of_birth || "Not specified";
+
+                // Age Status
+                const tdAge = document.createElement("td");
+                const age = calculateCustomerAge(customer.date_of_birth);
+                if (age === null) {
+                    tdAge.textContent = "—";
+                } else if (age >= 21) {
+                    tdAge.innerHTML = `<span style="color: #2E7D32; font-weight: 600;">${age} yrs (Legal 21+)</span>`;
+                } else if (age >= 18) {
+                    tdAge.innerHTML = `<span style="color: #F57F17; font-weight: 600;">${age} yrs (Adult, &lt;21)</span>`;
+                } else {
+                    tdAge.innerHTML = `<span style="color: #C62828; font-weight: 600;">${age} yrs (Underage)</span>`;
+                }
+
+                // Terms Accepted At
+                const tdTerms = document.createElement("td");
+                if (customer.terms_accepted_at) {
+                    tdTerms.textContent = new Date(customer.terms_accepted_at).toLocaleString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        dateStyle: "medium",
+                        timeStyle: "short"
+                    });
+                } else {
+                    tdTerms.textContent = "—";
+                }
+
+                // Action
+                const tdAction = document.createElement("td");
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "toggle-btn toggle-on";
+                editBtn.textContent = "Edit DOB";
+                editBtn.onclick = () => openDobModal(customer);
+                tdAction.appendChild(editBtn);
+
+                tr.append(tdName, tdRole, tdDob, tdAge, tdTerms, tdAction);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openDobModal(customer) {
+            selectedCustomerForDob = customer;
+            document.getElementById("dobModalCustomer").textContent = `Editing Date of Birth for: ${customer.name || 'Guest'}`;
+            const dobInput = document.getElementById("adminDobInput");
+            dobInput.value = customer.date_of_birth || "";
+            const today = new Date().toISOString().split("T")[0];
+            dobInput.max = today;
+            document.getElementById("dobModal").style.display = "flex";
+        }
+
+        document.getElementById("dobModalCancel").onclick = () => {
+            document.getElementById("dobModal").style.display = "none";
+            selectedCustomerForDob = null;
+        };
+
+        document.getElementById("dobModalSave").onclick = async () => {
+            if (!selectedCustomerForDob) return;
+            const newDob = document.getElementById("adminDobInput").value;
+            if (!newDob) {
+                alert("Please select a date of birth.");
+                return;
+            }
+
+            const today = new Date().toISOString().split("T")[0];
+            if (newDob > today) {
+                alert("Date of birth cannot be in the future.");
+                return;
+            }
+
+            const saveBtn = document.getElementById("dobModalSave");
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
+
+            try {
+                // Try admin RPC first
+                const { error: rpcError } = await db.rpc("admin_update_dob", {
+                    p_user_id: selectedCustomerForDob.id,
+                    p_date_of_birth: newDob
+                });
+
+                if (rpcError) {
+                    // Fallback to direct update using admin policy
+                    const { error: updateError } = await db
+                        .from("profiles")
+                        .update({ date_of_birth: newDob })
+                        .eq("id", selectedCustomerForDob.id);
+
+                    if (updateError) throw updateError;
+                }
+
+                showAlert(`Date of birth updated to ${newDob} for ${selectedCustomerForDob.name || 'customer'}!`);
+                document.getElementById("dobModal").style.display = "none";
+                selectedCustomerForDob = null;
+                await loadCustomers();
+            } catch (err) {
+                alert("Failed to update date of birth: " + err.message);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save DOB";
+            }
+        };
+
+        const customerSearchInput = document.getElementById("customerSearch");
+        if (customerSearchInput) {
+            customerSearchInput.addEventListener("input", event => {
+                customerSearchQuery = event.target.value.trim().toLowerCase();
+                renderCustomers();
+            });
+        }
+
+        // --------------------------------------------------------------------------
+        // REALTIME SUBSCRIPTIONS (VN-023, VN-024)
+        // --------------------------------------------------------------------------
+        function updateRealtimeBadge(status) {
+            const badge = document.getElementById("realtimeBadge");
+            const text = document.getElementById("realtimeStatusText");
+            if (!badge || !text) return;
+
+            if (status === "SUBSCRIBED") {
+                badge.className = "realtime-badge";
+                text.textContent = "Realtime Connected";
+            } else if (status === "CLOSED" || status === "CHANNEL_ERROR") {
+                badge.className = "realtime-badge disconnected";
+                text.textContent = "Realtime Disconnected";
+            } else {
+                badge.className = "realtime-badge connecting";
+                text.textContent = "Connecting...";
+            }
+        }
+
+        let realtimeInitialized = false;
+
+        function setupRealtime() {
+            if (!db || realtimeInitialized) return;
+            realtimeInitialized = true;
+
+            // VN-023: Alert banner and chime ONLY on new incoming INSERT events
+            db.channel("admin-orders-channel")
+                .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, payload => {
+                    showAlert(`⚡ New incoming order: Order #${payload.new.id}!`);
+                    loadOrders();
+                })
+                .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
+                    // Silently refresh without interrupting admin
+                    loadOrders();
+                })
+                .subscribe(status => {
+                    updateRealtimeBadge(status);
+                });
+
+            db.channel("admin-reservations-channel")
+                .on("postgres_changes", { event: "INSERT", schema: "public", table: "reservations" }, () => {
+                    showAlert(`📅 New table reservation request received!`);
+                    loadReservations();
+                })
+                .on("postgres_changes", { event: "UPDATE", schema: "public", table: "reservations" }, () => {
+                    loadReservations();
+                })
+                .subscribe();
+        }
+
+        // LOGOUT
+        document.getElementById("adminLogout").onclick = async () => {
+            try {
+                if (db) await db.auth.signOut({ scope: "local" });
+            } catch (err) {
+                console.warn("Admin sign out warning:", err);
+            }
+            try {
+                localStorage.removeItem("varnam_remember_login");
+                sessionStorage.clear();
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith("sb-") && key.includes("-auth-token")) {
+                        localStorage.removeItem(key);
+                    }
+                });
+            } catch {}
+            window.location.href = "index.html#landing";
+        };
+
+        // ADMIN LOGIN & SWITCH ACCOUNT HANDLERS
+        document.getElementById("adminShowPassword").onclick = () => {
+            const input = document.getElementById("adminLoginPassword");
+            const btn = document.getElementById("adminShowPassword");
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.textContent = isHidden ? "Hide" : "Show";
+        };
+
+        document.getElementById("adminLoginForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            if (!db) return;
+
+            const email = document.getElementById("adminLoginEmail").value.trim().toLowerCase();
+            const password = document.getElementById("adminLoginPassword").value;
+            const msgEl = document.getElementById("adminLoginMessage");
+            const submitBtn = document.getElementById("adminLoginSubmit");
+
+            msgEl.textContent = "";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Signing in...";
+
+            try {
+                const { error } = await db.auth.signInWithPassword({ email, password });
+                if (error) {
+                    msgEl.textContent = error.message || "Invalid login credentials.";
+                    return;
+                }
+
+                try {
+                    localStorage.setItem("varnam_remember_login", "true");
+                } catch {}
+
+                document.getElementById("adminLoginForm").reset();
+                document.getElementById("adminAuthGate").style.display = "none";
+                document.getElementById("loadingOverlay").style.display = "flex";
+                await initAdmin();
+            } catch (err) {
+                msgEl.textContent = err.message || "Sign-in failed. Please try again.";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Log in to Admin Portal";
+            }
+        });
+
+        document.getElementById("adminSwitchAccountBtn").onclick = async () => {
+            try {
+                if (db) await db.auth.signOut({ scope: "local" });
+            } catch (err) {
+                console.warn("Switch account sign out warning:", err);
+            }
+            try {
+                localStorage.removeItem("varnam_remember_login");
+                sessionStorage.clear();
+            } catch {}
+            document.getElementById("adminLoginMessage").textContent = "";
+            showAdminAuthPanel("login");
+        };
+
+        // BOOTSTRAP
+        async function initAdmin() {
+            const authorized = await checkAdminAuth();
+            if (authorized) {
+                await Promise.all([loadOrders(), loadReservations(), loadMenuItems(), loadCustomers()]);
+                setupRealtime();
+            }
+        }
+        initAdmin();
+    </script>
 </body>
+
 </html>

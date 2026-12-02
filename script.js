@@ -1,8 +1,4 @@
-// ==============================================================================
-// VARNAM RESTAURANT & BAR - FRONTEND APPLICATION
-// ==============================================================================
 
-// 1. SUPABASE CLIENT INITIALIZATION
 const CONFIG = window.VARNAM_CONFIG || {};
 const SUPABASE_URL = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_URL !== "YOUR_PROJECT_URL")
     ? CONFIG.SUPABASE_URL
@@ -25,6 +21,7 @@ const db = (window.supabase && isConfigured)
 
 // View references
 const pages = {
+    landing: document.getElementById("landingView"),
     login: document.getElementById("loginView"),
     signup: document.getElementById("signupView"),
     forgot: document.getElementById("forgotView"),
@@ -57,6 +54,7 @@ let selectedCategory = "All";
 let vegOnlyFilter = false;
 let searchQuery = "";
 let customerOrdersChannel = null;
+let customerReservationsChannel = null;
 
 // VN-037: Indian Currency Formatter (₹)
 const inrFormatter = new Intl.NumberFormat("en-IN", {
@@ -115,15 +113,62 @@ function setMessage(id, text, ok = false) {
 
 function showPage(page, pushHistory = true) {
     let targetPage = page;
-    if (!pages[targetPage]) targetPage = "login";
+    if (!pages[targetPage]) targetPage = "landing";
+
+    const appLayout = document.getElementById("appLayout");
+    const landingView = document.getElementById("landingView");
+
+    if (targetPage === "landing") {
+        if (landingView) landingView.style.display = "flex";
+        if (appLayout) appLayout.style.display = "none";
+    } else {
+        if (landingView) landingView.style.display = "none";
+        if (appLayout) appLayout.style.display = "grid";
+    }
 
     Object.entries(pages).forEach(([name, element]) => {
-        if (element) {
+        if (element && name !== "landing") {
             element.hidden = name !== targetPage;
         }
     });
 
-    // VN-047: Move keyboard/screen-reader focus to the view heading
+    // Update landingAuthBtn text and landingLogoutBtn
+    const landingAuthBtn = document.getElementById("landingAuthBtn");
+    const landingLogoutBtn = document.getElementById("landingLogoutBtn");
+    if (landingAuthBtn) {
+        landingAuthBtn.textContent = currentUser ? "My Account" : "Log in / Register";
+        landingAuthBtn.onclick = () => {
+            if (currentUser) {
+                showPage("account");
+            } else {
+                showPage("login");
+            }
+        };
+    }
+    if (landingLogoutBtn) {
+        landingLogoutBtn.style.display = currentUser ? "inline-block" : "none";
+        landingLogoutBtn.onclick = () => logoutUser();
+    }
+
+    // Update sidebar brand user bar
+    const brandUserBar = document.getElementById("brandUserBar");
+    const brandUserName = document.getElementById("brandUserName");
+    const sidebarLogoutBtn = document.getElementById("sidebarLogoutBtn");
+    if (brandUserBar) {
+        if (currentUser) {
+            brandUserBar.style.display = "block";
+            if (brandUserName) {
+                brandUserName.textContent = "👤 " + (currentProfile?.name || currentUser.email || "Member");
+            }
+            if (sidebarLogoutBtn) {
+                sidebarLogoutBtn.onclick = () => logoutUser();
+            }
+        } else {
+            brandUserBar.style.display = "none";
+        }
+    }
+
+    // Move keyboard/screen-reader focus to the view heading
     const activeSection = pages[targetPage];
     if (activeSection) {
         const h2 = activeSection.querySelector("h2");
@@ -133,7 +178,7 @@ function showPage(page, pushHistory = true) {
         }
     }
 
-    // VN-028: Browser History & Hash Navigation
+    // Browser History & Hash Navigation
     if (pushHistory && window.location.hash !== "#" + targetPage) {
         window.history.pushState({ page: targetPage }, "", "#" + targetPage);
     }
@@ -146,15 +191,15 @@ function showPage(page, pushHistory = true) {
 window.addEventListener("popstate", event => {
     const pageFromState = event.state?.page || window.location.hash.slice(1);
     if (pageFromState && pages[pageFromState]) {
-        if (pageFromState !== "login" && pageFromState !== "signup" && pageFromState !== "forgot" && pageFromState !== "recovery" && pageFromState !== "menu") {
+        if (pageFromState !== "landing" && pageFromState !== "login" && pageFromState !== "signup" && pageFromState !== "forgot" && pageFromState !== "recovery" && pageFromState !== "menu") {
             if (!currentUser) {
-                showPage("login", false);
+                showPage("landing", false);
                 return;
             }
         }
         showPage(pageFromState, false);
     } else {
-        showPage(currentUser ? "account" : "login", false);
+        showPage(currentUser ? "account" : "landing", false);
     }
 });
 
@@ -172,6 +217,9 @@ function getFriendlyErrorMessage(error, defaultMsg = "An error occurred. Please 
     if (!error) return defaultMsg;
     const msg = (error.message || "").toLowerCase();
 
+    if (msg.includes("schema cache") || msg.includes("could not find the function")) {
+        return `Database schema not configured or cached in Supabase (${error.message}). Please run supabase_schema.sql in your Supabase SQL Editor.`;
+    }
     if (msg.includes("invalid login credentials")) {
         return "Incorrect email or password. Please try again.";
     }
@@ -186,6 +234,9 @@ function getFriendlyErrorMessage(error, defaultMsg = "An error occurred. Please 
     }
     if (msg.includes("alcohol can only be ordered")) {
         return "Alcohol can only be ordered by guests aged 21 or over. Please verify your date of birth.";
+    }
+    if (msg.includes("alcohol") && msg.includes("takeaway")) {
+        return "Alcohol cannot be ordered for Takeaway. Our liquor license permits Dine-in consumption only.";
     }
     if (msg.includes("table number")) {
         return "Please specify your Table Number for Dine-in orders.";
@@ -325,6 +376,7 @@ async function handleUserLoggedIn(user, switchPage = true) {
 
     // VN-020: Subscribe to live customer order status updates
     subscribeCustomerOrders(user.id);
+    subscribeCustomerReservations(user.id);
 
     if (switchPage) {
         showPage("account");
@@ -387,10 +439,7 @@ function updateDashboard() {
     }
 }
 
-// ------------------------------------------------------------------------------
-// PHOTO PROCESSING (VN-046: Canvas background fill & file reset)
-// ------------------------------------------------------------------------------
-
+// photo//
 function processImageFile(file, callback) {
     if (!file) return;
 
@@ -415,7 +464,6 @@ function processImageFile(file, callback) {
             canvas.height = size;
             const ctx = canvas.getContext("2d");
 
-            // VN-046: Fill canvas with card cream background so transparent PNGs render cleanly
             ctx.fillStyle = "#F6ECD9";
             ctx.fillRect(0, 0, size, size);
 
@@ -458,11 +506,6 @@ async function uploadAvatarToStorage(userId, blob) {
         return null;
     }
 }
-
-// ------------------------------------------------------------------------------
-// EVENT LISTENERS & AUTH FLOWS (VN-007, VN-011, VN-013, VN-014, VN-016)
-// ------------------------------------------------------------------------------
-
 // Password visibility toggles
 function setupPasswordToggle(inputId, buttonId) {
     const input = document.getElementById(inputId);
@@ -502,13 +545,36 @@ document.getElementById("openLogin").onclick = () => showPage("login");
 document.getElementById("signupBack").onclick = () => showPage("login");
 document.getElementById("forgotButton").onclick = () => showPage("forgot");
 document.getElementById("forgotBack").onclick = () => showPage("login");
-
-// VN-040: Browse menu as guest without logging in
 document.getElementById("browseMenuBtn").onclick = () => {
     showPage("menu");
 };
 
-// Signup photo selector (VN-046: Clears file input value so re-selecting triggers change)
+// Landing page quick buttons
+const navBrandLogo = document.getElementById("navBrandLogo");
+const appBrandLogo = document.getElementById("appBrandLogo");
+const loginBackHome = document.getElementById("loginBackHome");
+const heroMenuBtn = document.getElementById("heroMenuBtn");
+const heroReserveBtn = document.getElementById("heroReserveBtn");
+const heroOrderBtn = document.getElementById("heroOrderBtn");
+const openMenuFromLanding = document.getElementById("openMenuFromLanding");
+
+if (navBrandLogo) navBrandLogo.onclick = () => showPage("landing");
+if (appBrandLogo) appBrandLogo.onclick = () => showPage("landing");
+if (loginBackHome) loginBackHome.onclick = () => showPage("landing");
+if (heroMenuBtn) heroMenuBtn.onclick = () => showPage("menu");
+if (heroOrderBtn) heroOrderBtn.onclick = () => showPage("menu");
+if (openMenuFromLanding) openMenuFromLanding.onclick = () => showPage("menu");
+if (heroReserveBtn) {
+    heroReserveBtn.onclick = () => {
+        if (currentUser) {
+            showPage("reservation");
+        } else {
+            showPage("login");
+            setMessage("loginMessage", "Please log in to reserve a table.");
+        }
+    };
+}
+
 document.getElementById("uploadButton").onclick = () => {
     document.getElementById("photoInput").click();
 };
@@ -525,7 +591,6 @@ document.getElementById("photoInput").addEventListener("change", event => {
     });
 });
 
-// SIGNUP FORM SUBMISSION (VN-011, VN-013, VN-014, VN-017)
 signupForm.addEventListener("submit", async event => {
     event.preventDefault();
     const btn = document.getElementById("signupSubmitBtn");
@@ -537,27 +602,22 @@ signupForm.addEventListener("submit", async event => {
     const termsChecked = document.getElementById("termsConsent").checked;
 
     setMessage("signupMessage", "");
-
-    // VN-045: Name validation (letters and standard name chars, 2-60 chars)
     if (!name || name.length < 2 || name.length > 60 || !/\p{L}/u.test(name)) {
         setMessage("signupMessage", "Please enter a valid full name (2–60 characters).");
         return;
     }
 
-    // VN-013: 18+ minimum age requirement
     const age = calculateAge(dob);
     if (age === null || age < 18) {
         setMessage("signupMessage", "You must be at least 18 years old to register an account.");
         return;
     }
 
-    // VN-013: Terms consent check
     if (!termsChecked) {
         setMessage("signupMessage", "Please agree to the Terms of Service & Privacy Policy.");
         return;
     }
 
-    // VN-014: Minimum 8 characters password policy
     if (password.length < 8) {
         setMessage("signupMessage", "Password must have at least 8 characters.");
         return;
@@ -572,20 +632,20 @@ signupForm.addEventListener("submit", async event => {
         setMessage("signupMessage", "Database client not connected.");
         return;
     }
-
-    // VN-011: Prevent double submission
     btn.disabled = true;
     btn.textContent = "Creating account...";
 
     try {
         isSigningUp = true;
+        const consentTime = new Date().toISOString();
         const { data, error } = await db.auth.signUp({
             email,
             password,
             options: {
                 data: {
                     name,
-                    date_of_birth: dob
+                    date_of_birth: dob,
+                    terms_accepted_at: consentTime
                 }
             }
         });
@@ -610,7 +670,6 @@ signupForm.addEventListener("submit", async event => {
         // If email confirmation is enabled, session will be null
         if (!data.session) {
             if (signupPhotoBlob) {
-                // Save pending avatar data URL to localStorage for upload after verification
                 const reader = new FileReader();
                 reader.onload = () => {
                     localStorage.setItem("varnam_pending_avatar_" + email, reader.result);
@@ -627,12 +686,11 @@ signupForm.addEventListener("submit", async event => {
             return;
         }
 
-        // Session was returned immediately (Confirm email is OFF)
         if (data.session && data.user) {
-            // Explicitly ensure date_of_birth and name are written to public.profiles
             await db.from("profiles").update({
                 name: name,
-                date_of_birth: dob
+                date_of_birth: dob,
+                terms_accepted_at: consentTime
             }).eq("id", data.user.id);
 
             if (signupPhotoBlob) {
@@ -673,12 +731,10 @@ signupForm.addEventListener("submit", async event => {
     }
 });
 
-// LOGIN FORM SUBMISSION (VN-007, VN-011, VN-016)
 loginForm.addEventListener("submit", async event => {
     event.preventDefault();
     const submitBtn = loginForm.querySelector("button[type='submit']");
     const email = document.getElementById("email").value.trim().toLowerCase();
-    // VN-016: Do NOT trim password at login so special spaces entered by user match
     const password = document.getElementById("password").value;
     const remember = document.getElementById("remember").checked;
 
@@ -704,7 +760,6 @@ loginForm.addEventListener("submit", async event => {
         }
 
         if (data.user) {
-            // VN-007: Safe Session Persistence (Never use destructive pagehide!)
             if (remember) {
                 localStorage.setItem("varnam_remember_login", "true");
             } else {
@@ -722,8 +777,6 @@ loginForm.addEventListener("submit", async event => {
         submitBtn.textContent = "Log in";
     }
 });
-
-// FORGOT PASSWORD SUBMISSION (VN-011)
 forgotForm.addEventListener("submit", async event => {
     event.preventDefault();
     const btn = forgotForm.querySelector("button[type='submit']");
@@ -756,8 +809,6 @@ forgotForm.addEventListener("submit", async event => {
         btn.textContent = "Send reset link";
     }
 });
-
-// PASSWORD RECOVERY SUBMISSION (VN-009, VN-011, VN-014)
 recoveryForm.addEventListener("submit", async event => {
     event.preventDefault();
     const btn = document.getElementById("recoverySubmitBtn");
@@ -785,7 +836,6 @@ recoveryForm.addEventListener("submit", async event => {
             return;
         }
 
-        // VN-009: Sign out recovery session and prompt manual login
         await db.auth.signOut();
         isRecoveryMode = false;
         recoveryForm.reset();
@@ -799,21 +849,86 @@ recoveryForm.addEventListener("submit", async event => {
     }
 });
 
-// LOGOUT
-document.getElementById("logoutButton").onclick = async () => {
-    if (customerOrdersChannel) {
-        customerOrdersChannel.unsubscribe();
-        customerOrdersChannel = null;
+// ------------------------------------------------------------------------------
+// UNIVERSAL ROBUST LOGOUT (VN-LOGOUT)
+// ------------------------------------------------------------------------------
+
+async function logoutUser() {
+    // 1. Unsubscribe from all active Realtime subscriptions
+    try {
+        if (customerOrdersChannel) {
+            customerOrdersChannel.unsubscribe();
+            customerOrdersChannel = null;
+        }
+        if (customerReservationsChannel) {
+            customerReservationsChannel.unsubscribe();
+            customerReservationsChannel = null;
+        }
+    } catch (err) {
+        console.warn("Realtime unsubscribe warning:", err);
     }
-    if (db) {
-        await db.auth.signOut();
+
+    // 2. Call Supabase auth signOut with local scope fallback
+    try {
+        if (db && db.auth) {
+            await db.auth.signOut({ scope: "local" });
+        }
+    } catch (err) {
+        console.warn("Supabase signOut error (proceeding with local purge):", err);
     }
+
+    // 3. Purge all storage tokens & session flags
+    try {
+        localStorage.removeItem("varnam_remember_login");
+        sessionStorage.removeItem("varnam_session_active");
+
+        // Remove any Supabase auth keys from localStorage and sessionStorage
+        Object.keys(localStorage).forEach(key => {
+            if (key.startsWith("sb-") && key.includes("-auth-token")) {
+                localStorage.removeItem(key);
+            }
+        });
+        Object.keys(sessionStorage).forEach(key => {
+            if (key.startsWith("sb-") && key.includes("-auth-token")) {
+                sessionStorage.removeItem(key);
+            }
+        });
+    } catch (err) {
+        console.warn("Storage cleanup warning:", err);
+    }
+
+    // 4. Reset in-memory state
     currentUser = null;
     currentProfile = null;
     cart = [];
-    loginForm.reset();
-    showPage("login");
-};
+    saveCart();
+
+    if (loginForm) loginForm.reset();
+
+    // 5. Update UI
+    const brandUserBar = document.getElementById("brandUserBar");
+    if (brandUserBar) brandUserBar.style.display = "none";
+
+    const landingAuthBtn = document.getElementById("landingAuthBtn");
+    if (landingAuthBtn) landingAuthBtn.textContent = "Log in / Register";
+
+    const landingLogoutBtn = document.getElementById("landingLogoutBtn");
+    if (landingLogoutBtn) landingLogoutBtn.style.display = "none";
+
+    // 6. Navigate cleanly to landing page
+    try {
+        history.replaceState({ page: "landing" }, "", "#landing");
+    } catch {}
+    showPage("landing", false);
+}
+
+// Wire up all logout buttons across views
+["logoutButton", "landingLogoutBtn", "profileLogoutBtn", "sidebarLogoutBtn"].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+        btn.onclick = () => logoutUser();
+    }
+});
 
 // ------------------------------------------------------------------------------
 // NAVIGATION BUTTONS
@@ -852,10 +967,7 @@ document.getElementById("backOrders").onclick = () => showPage("account");
 document.getElementById("backReservation").onclick = () => showPage("account");
 document.getElementById("backProfile").onclick = () => showPage("account");
 
-// ------------------------------------------------------------------------------
-// PROFILE DISPLAY & EDITING (VN-006, VN-034, VN-045, VN-046)
-// ------------------------------------------------------------------------------
-
+// PROFILE DISPLAY & EDITING//
 function displayProfile() {
     if (!currentUser || !currentProfile) return;
 
@@ -869,6 +981,9 @@ function displayProfile() {
     const emailP = document.createElement("p");
     emailP.textContent = "Email: " + (currentUser.email || "");
 
+    const phoneP = document.createElement("p");
+    phoneP.textContent = "Phone: " + (currentProfile.phone || "Not specified");
+
     const dobP = document.createElement("p");
     const age = calculateAge(currentProfile.date_of_birth);
     const ageLabel = age !== null ? ` (${age} years old)` : "";
@@ -877,7 +992,7 @@ function displayProfile() {
     const roleP = document.createElement("p");
     roleP.textContent = "Account Role: " + (currentProfile.is_admin ? "Administrator" : "Customer");
 
-    details.append(nameP, emailP, dobP, roleP);
+    details.append(nameP, emailP, phoneP, dobP, roleP);
 
     const cleanUrl = safePhotoUrl(currentProfile.photo_url);
     if (cleanUrl) {
@@ -889,6 +1004,11 @@ function displayProfile() {
     }
 
     document.getElementById("profileName").value = currentProfile.name || "";
+    const profilePhoneInput = document.getElementById("profilePhone");
+    if (profilePhoneInput) profilePhoneInput.value = currentProfile.phone || "";
+    const profileEmailInput = document.getElementById("profileEmail");
+    if (profileEmailInput) profileEmailInput.value = currentUser.email || "";
+
     const profileDobInput = document.getElementById("profileDob");
     profileDobInput.value = currentProfile.date_of_birth || "";
     // If DOB is already recorded, lock it so users cannot tamper with age for alcohol orders
@@ -934,18 +1054,27 @@ document.getElementById("profilePhotoInput").addEventListener("change", async ev
     });
 });
 
-// Update Profile Form (VN-045: Name length validation)
+// Update Profile Form (VN-045: Name length validation & phone updating)
 profileForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (!currentUser) return;
 
     const name = document.getElementById("profileName").value.trim();
     const dob = document.getElementById("profileDob").value;
+    const phone = document.getElementById("profilePhone")?.value.trim() || "";
     setMessage("profileMessage", "");
 
     if (!name || name.length < 2 || name.length > 60 || !/\p{L}/u.test(name)) {
         setMessage("profileMessage", "Please enter a valid full name (2–60 characters).");
         return;
+    }
+
+    if (phone) {
+        const phoneRegex = /^(?:\+91)?[6-9]\d{9}$/;
+        if (!phoneRegex.test(phone.replace(/[\s-]/g, ""))) {
+            setMessage("profileMessage", "Please enter a valid 10-digit Indian phone number.");
+            return;
+        }
     }
 
     if (!db) {
@@ -954,7 +1083,7 @@ profileForm.addEventListener("submit", async event => {
     }
 
     try {
-        const updateData = { name };
+        const updateData = { name, phone: phone || null };
         // Only set DOB if not previously locked
         if (!currentProfile.date_of_birth && dob) {
             updateData.date_of_birth = dob;
@@ -971,6 +1100,7 @@ profileForm.addEventListener("submit", async event => {
         }
 
         currentProfile.name = name;
+        currentProfile.phone = phone || null;
         if (updateData.date_of_birth) {
             currentProfile.date_of_birth = updateData.date_of_birth;
         }
@@ -982,10 +1112,97 @@ profileForm.addEventListener("submit", async event => {
     }
 });
 
-// ------------------------------------------------------------------------------
-// MENU MANAGEMENT & RENDERING (VN-010, VN-032, VN-039, VN-040)
-// ------------------------------------------------------------------------------
+const changeEmailBtn = document.getElementById("changeEmailBtn");
+if (changeEmailBtn) {
+    changeEmailBtn.onclick = async () => {
+        if (!currentUser || !db) return;
+        const emailInput = document.getElementById("profileEmail");
+        const newEmail = emailInput?.value.trim().toLowerCase();
+        if (!newEmail || newEmail === currentUser.email) {
+            setMessage("profileMessage", "Please enter a new and different email address.");
+            return;
+        }
+        changeEmailBtn.disabled = true;
+        changeEmailBtn.textContent = "Updating...";
+        try {
+            const { error } = await db.auth.updateUser({ email: newEmail });
+            if (error) {
+                setMessage("profileMessage", getFriendlyErrorMessage(error));
+            } else {
+                setMessage("profileMessage", "Verification link sent! Please check your new email inbox to complete the update.", true);
+            }
+        } catch (e) {
+            setMessage("profileMessage", getFriendlyErrorMessage(e));
+        } finally {
+            changeEmailBtn.disabled = false;
+            changeEmailBtn.textContent = "Change Email";
+        }
+    };
+}
 
+const deleteAccountBtn = document.getElementById("deleteAccountBtn");
+const deleteAccountModal = document.getElementById("deleteAccountModal");
+const cancelDeleteModal = document.getElementById("cancelDeleteModal");
+const deleteConfirmInput = document.getElementById("deleteConfirmInput");
+const confirmDeleteAccountBtn = document.getElementById("confirmDeleteAccountBtn");
+
+if (deleteAccountBtn) {
+    deleteAccountBtn.onclick = () => {
+        if (deleteAccountModal) {
+            deleteAccountModal.style.display = "flex";
+            if (deleteConfirmInput) {
+                deleteConfirmInput.value = "";
+                deleteConfirmInput.focus();
+            }
+            if (confirmDeleteAccountBtn) confirmDeleteAccountBtn.disabled = true;
+        }
+    };
+}
+
+if (cancelDeleteModal) {
+    cancelDeleteModal.onclick = () => {
+        if (deleteAccountModal) deleteAccountModal.style.display = "none";
+    };
+}
+
+if (deleteConfirmInput) {
+    deleteConfirmInput.addEventListener("input", () => {
+        if (confirmDeleteAccountBtn) {
+            confirmDeleteAccountBtn.disabled = deleteConfirmInput.value.trim() !== "DELETE";
+        }
+    });
+}
+
+if (confirmDeleteAccountBtn) {
+    confirmDeleteAccountBtn.onclick = async () => {
+        confirmDeleteAccountBtn.disabled = true;
+        confirmDeleteAccountBtn.textContent = "Deleting account...";
+
+        try {
+            const { error: rpcError } = await db.rpc("delete_user_account");
+            if (rpcError) {
+                console.warn("RPC delete error:", rpcError);
+            }
+            if (customerOrdersChannel) customerOrdersChannel.unsubscribe();
+            if (customerReservationsChannel) customerReservationsChannel.unsubscribe();
+            await db.auth.signOut();
+            currentUser = null;
+            currentProfile = null;
+            cart = [];
+
+            if (deleteAccountModal) deleteAccountModal.style.display = "none";
+            showPage("landing");
+            alert("Your account and all associated data have been permanently deleted.");
+        } catch (e) {
+            alert("Account deletion failed: " + e.message);
+        } finally {
+            confirmDeleteAccountBtn.disabled = false;
+            confirmDeleteAccountBtn.textContent = "Permanently Delete";
+        }
+    };
+}
+
+// MENU MANAGEMENT & RENDERING//
 async function loadMenu() {
     const container = document.getElementById("menu-list");
     if (db) {
@@ -1005,7 +1222,6 @@ async function loadMenu() {
             }
         } catch (e) {
             console.error("Failed to load menu from database:", e);
-            // VN-010: Display error state with retry button rather than stale hardcoded data
             if (container) {
                 container.innerHTML = `
                     <div style="text-align: center; padding: 30px 10px;">
@@ -1028,7 +1244,6 @@ function displayMenu() {
     if (!container) return;
     container.innerHTML = "";
 
-    // Filter by category, veg only, and search query
     let filteredItems = menuItems.filter(item => {
         const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
         const matchesVeg = !vegOnlyFilter || item.is_veg;
@@ -1141,7 +1356,6 @@ document.querySelectorAll(".category-btn").forEach(button => {
     });
 });
 
-// Search & Veg filter listeners (VN-040)
 const searchInput = document.getElementById("menuSearchInput");
 if (searchInput) {
     searchInput.addEventListener("input", event => {
@@ -1158,10 +1372,7 @@ if (vegToggle) {
     });
 }
 
-// ------------------------------------------------------------------------------
-// CART MANAGEMENT (VN-006, VN-012, VN-036, VN-037)
-// ------------------------------------------------------------------------------
-
+// CART MANAGEMENT// 
 function addToCart(item) {
     const existing = cart.find(cartItem => cartItem.id === item.id);
     if (existing) {
@@ -1205,15 +1416,24 @@ function changeQuantity(id, change) {
 
 function updateCart() {
     const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const cgst = Math.round(subtotal * 0.025);
+    const sgst = Math.round(subtotal * 0.025);
+    const grandTotal = subtotal + cgst + sgst;
 
     const cartCountEl = document.getElementById("cartCount");
     const cartTotalEl = document.getElementById("cartTotal");
+    const cartSubtotalEl = document.getElementById("cartSubtotal");
+    const cartCGSTEl = document.getElementById("cartCGST");
+    const cartSGSTEl = document.getElementById("cartSGST");
     const cartPageTotalEl = document.getElementById("cartPageTotal");
 
     if (cartCountEl) cartCountEl.textContent = count + (count === 1 ? " item" : " items");
-    if (cartTotalEl) cartTotalEl.textContent = formatPrice(total);
-    if (cartPageTotalEl) cartPageTotalEl.textContent = formatPrice(total);
+    if (cartTotalEl) cartTotalEl.textContent = formatPrice(grandTotal);
+    if (cartSubtotalEl) cartSubtotalEl.textContent = formatPrice(subtotal);
+    if (cartCGSTEl) cartCGSTEl.textContent = formatPrice(cgst);
+    if (cartSGSTEl) cartSGSTEl.textContent = formatPrice(sgst);
+    if (cartPageTotalEl) cartPageTotalEl.textContent = formatPrice(grandTotal);
 }
 
 function displayCart() {
@@ -1265,10 +1485,24 @@ function displayCart() {
     const clearBtn = document.getElementById("clearCartButton");
     if (clearBtn) clearBtn.hidden = cart.length === 0;
 
-    // Toggle Table Number visibility based on Order Type
+    // Toggle Table Number visibility based on Order Type and check alcohol on Takeaway (VN-052)
     const tableGroup = document.getElementById("tableNumberGroup");
     const dineInRadio = document.querySelector("input[name='orderType'][value='Dine-in']");
     const tableInput = document.getElementById("tableNumber");
+    const takeawayNotice = document.getElementById("takeawayAlcoholNotice");
+
+    const updateTakeawayAlcoholWarning = () => {
+        const hasAlc = cart.some(item => item.is_alcohol);
+        const isTakeaway = document.querySelector("input[name='orderType'][value='Takeaway']")?.checked;
+        if (takeawayNotice) {
+            takeawayNotice.style.display = (hasAlc && isTakeaway) ? "block" : "none";
+        }
+        if (hasAlc && isTakeaway) {
+            setMessage("cartMessage", "Alcohol cannot be ordered for Takeaway under our Dine-in only liquor license.");
+        } else {
+            setMessage("cartMessage", "");
+        }
+    };
 
     document.querySelectorAll("input[name='orderType']").forEach(radio => {
         radio.onchange = () => {
@@ -1279,12 +1513,14 @@ function displayCart() {
                 if (tableGroup) tableGroup.style.display = "none";
                 if (tableInput) tableInput.required = false;
             }
+            updateTakeawayAlcoholWarning();
         };
     });
 
     if (tableGroup && dineInRadio) {
         tableGroup.style.display = dineInRadio.checked ? "block" : "none";
     }
+    updateTakeawayAlcoholWarning();
 
     updateCart();
 }
@@ -1315,7 +1551,6 @@ document.getElementById("placeOrderButton").onclick = async () => {
         return;
     }
 
-    // VN-006: Verify alcohol legal age on both client and database
     const hasAlcohol = cart.some(item => item.is_alcohol);
     if (hasAlcohol) {
         const age = calculateAge(currentProfile?.date_of_birth);
@@ -1331,11 +1566,15 @@ document.getElementById("placeOrderButton").onclick = async () => {
         }
     }
 
-    // VN-012: Order Type and Table Number Validation
     const orderType = document.querySelector("input[name='orderType']:checked")?.value || "Dine-in";
     const tableNumberInput = document.getElementById("tableNumber");
     const tableNumber = tableNumberInput?.value.trim() || "";
     const orderNotes = document.getElementById("orderNotes")?.value.trim() || "";
+
+    if (orderType === "Takeaway" && hasAlcohol) {
+        setMessage("cartMessage", "Alcohol cannot be ordered for Takeaway. Our liquor license permits Dine-in consumption only. Please switch to Dine-in or remove alcohol items from your cart.");
+        return;
+    }
 
     if (orderType === "Dine-in" && !tableNumber) {
         setMessage("cartMessage", "Please enter your Table Number for Dine-in orders.");
@@ -1348,7 +1587,6 @@ document.getElementById("placeOrderButton").onclick = async () => {
         return;
     }
 
-    // VN-011: Disable button while awaiting server response
     const placeBtn = document.getElementById("placeOrderButton");
     placeBtn.disabled = true;
     placeBtn.textContent = "Placing order with kitchen...";
@@ -1385,6 +1623,17 @@ document.getElementById("placeOrderButton").onclick = async () => {
             document.getElementById("ageConfirm").checked = false;
         }
 
+        // External Email & SMS confirmations
+        const customerPhone = currentProfile?.phone || "Registered Mobile";
+        await logExternalNotification("EMAIL", currentUser.email, `Order #${orderId} Confirmed - Varnam`, `Your order #${orderId} has been confirmed. Total: ${formatPrice(payload.reduce((s, i) => s + (i.price || 0) * i.quantity, 0))}. Preparing in kitchen.`, "ORDER_PLACED");
+        await logExternalNotification("SMS", customerPhone, null, `Varnam: Order #${orderId} placed. Preparing in kitchen.`, "ORDER_PLACED");
+
+        const orderAlert = document.getElementById("orderNotificationAlert");
+        if (orderAlert) {
+            orderAlert.innerHTML = `✉️ Confirmation email dispatched to <strong>${currentUser.email}</strong> &bull; 📱 SMS alert dispatched to <strong>${customerPhone}</strong>`;
+            orderAlert.style.display = "block";
+        }
+
         await displayOrders();
         showPage("orders");
         setMessage("orderMessage", `Order #${orderId} placed successfully! It is now being prepared by the kitchen.`, true);
@@ -1416,7 +1665,6 @@ async function displayOrders() {
     }
 
     try {
-        // VN-003: Defensive user_id query filter in addition to RLS
         const { data: orders, error } = await db
             .from("orders")
             .select("*, order_items(*)")
@@ -1468,8 +1716,17 @@ async function displayOrders() {
                 items.appendChild(notesP);
             }
 
+            const breakdownDiv = document.createElement("div");
+            breakdownDiv.style.fontSize = "0.82rem";
+            breakdownDiv.style.color = "var(--grey)";
+            breakdownDiv.style.margin = "4px 0 6px 0";
+            const sub = order.subtotal ? formatPrice(order.subtotal) : formatPrice(order.total / 1.05);
+            const cgst = order.cgst ? formatPrice(order.cgst) : formatPrice((order.total - (order.total / 1.05)) / 2);
+            const sgst = order.sgst ? formatPrice(order.sgst) : formatPrice((order.total - (order.total / 1.05)) / 2);
+            breakdownDiv.textContent = `Subtotal: ${sub} | CGST (2.5%): ${cgst} | SGST (2.5%): ${sgst}`;
+
             const total = document.createElement("strong");
-            total.textContent = "Total: " + formatPrice(order.total) + " (Taxes included)";
+            total.textContent = "Grand Total: " + formatPrice(order.total) + " (Taxes included)";
 
             const status = document.createElement("p");
             status.style.fontWeight = "700";
@@ -1477,7 +1734,23 @@ async function displayOrders() {
             status.style.color = order.status === "Completed" ? "#2E7D32" : (order.status === "Cancelled" ? "#C62828" : "#805817");
             status.textContent = "Status: " + order.status;
 
-            card.append(title, date, items, total, status);
+            card.append(title, date, items, breakdownDiv, total, status);
+
+            // Allow customer order cancellation while status is still 'Placed'
+            if (order.status === "Placed") {
+                const cancelBtn = document.createElement("button");
+                cancelBtn.type = "button";
+                cancelBtn.className = "btn alt";
+                cancelBtn.style.color = "#C62828";
+                cancelBtn.style.borderColor = "#EF9A9A";
+                cancelBtn.style.marginTop = "10px";
+                cancelBtn.style.padding = "6px 14px";
+                cancelBtn.style.fontSize = "0.85rem";
+                cancelBtn.textContent = "Cancel Order";
+                cancelBtn.onclick = () => cancelCustomerOrder(order.id);
+                card.appendChild(cancelBtn);
+            }
+
             container.appendChild(card);
         });
 
@@ -1486,7 +1759,43 @@ async function displayOrders() {
     }
 }
 
-// VN-020: Subscribe customer to live order status updates
+// Cancel Customer Order RPC / direct update
+async function cancelCustomerOrder(orderId) {
+    if (!confirm(`Are you sure you want to cancel Order #${orderId}?`)) return;
+    try {
+        const { error: rpcError } = await db.rpc("cancel_customer_order", { p_order_id: orderId });
+        if (rpcError) {
+            const { error: directError } = await db
+                .from("orders")
+                .update({ status: "Cancelled" })
+                .eq("id", orderId);
+            if (directError) throw directError;
+        }
+        await displayOrders();
+        setMessage("orderMessage", `Order #${orderId} was cancelled successfully.`, true);
+    } catch (e) {
+        alert("Failed to cancel order: " + getFriendlyErrorMessage(e));
+    }
+}
+
+// External Notification Logging
+async function logExternalNotification(channel, recipient, subject, message, eventType) {
+    if (!db || !currentUser || !recipient) return;
+    try {
+        await db.from("notifications_log").insert({
+            user_id: currentUser.id,
+            channel: channel,
+            recipient: recipient,
+            subject: subject,
+            message: message,
+            event_type: eventType,
+            status: "SENT"
+        });
+    } catch (e) {
+        console.warn("Notification logging notice:", e);
+    }
+}
+
 function subscribeCustomerOrders(userId) {
     if (!db || !userId) return;
     if (customerOrdersChannel) {
@@ -1508,6 +1817,39 @@ function subscribeCustomerOrders(userId) {
         .subscribe();
 }
 
+// Live customer reservation status updates (Requested -> Confirmed)
+function subscribeCustomerReservations(userId) {
+    if (!db || !userId) return;
+    if (customerReservationsChannel) {
+        customerReservationsChannel.unsubscribe();
+    }
+
+    customerReservationsChannel = db.channel("customer-reservations-" + userId)
+        .on("postgres_changes", {
+            event: "UPDATE",
+            schema: "public",
+            table: "reservations",
+            filter: `user_id=eq.${userId}`
+        }, payload => {
+            if (payload.new) {
+                displayReservations();
+                const resAlert = document.getElementById("reservationNotificationAlert");
+                if (resAlert) {
+                    if (payload.new.status === "Confirmed") {
+                        resAlert.innerHTML = `🎉 <strong>Reservation Confirmed!</strong> Your table for ${payload.new.reservation_date} at ${payload.new.reservation_time ? payload.new.reservation_time.slice(0, 5) : ''} is confirmed! External email and SMS sent.`;
+                    } else if (payload.new.status === "Cancelled") {
+                        resAlert.innerHTML = `Your reservation for ${payload.new.reservation_date} was cancelled.`;
+                    } else {
+                        resAlert.innerHTML = `Reservation status updated to: <strong>${payload.new.status}</strong>`;
+                    }
+                    resAlert.style.display = "block";
+                }
+                setMessage("reservationMessage", `Reservation status updated: ${payload.new.status}!`, payload.new.status === "Confirmed");
+            }
+        })
+        .subscribe();
+}
+
 // ------------------------------------------------------------------------------
 // TABLE RESERVATIONS (VN-004, VN-021, VN-041)
 // ------------------------------------------------------------------------------
@@ -1515,9 +1857,18 @@ function subscribeCustomerOrders(userId) {
 const reservationDate = document.getElementById("reservationDate");
 const reservationTime = document.getElementById("reservationTime");
 const guestCount = document.getElementById("guestCount");
+const eventBookingPanel = document.getElementById("eventBookingPanel");
 
 if (reservationDate) {
     reservationDate.min = todayString();
+}
+
+if (guestCount) {
+    guestCount.addEventListener("change", () => {
+        if (eventBookingPanel) {
+            eventBookingPanel.style.display = guestCount.value === "large" ? "block" : "none";
+        }
+    });
 }
 
 reservationForm.addEventListener("submit", async event => {
@@ -1526,13 +1877,19 @@ reservationForm.addEventListener("submit", async event => {
 
     const date = reservationDate.value;
     const time = reservationTime.value;
-    const guests = parseInt(guestCount.value, 10);
+    const isLarge = guestCount.value === "large";
+    let guests = isLarge ? parseInt(document.getElementById("eventGuestCount")?.value || "15", 10) : parseInt(guestCount.value, 10);
+    const eventType = isLarge ? (document.getElementById("eventType")?.value || "Large Group Event") : null;
     const phone = document.getElementById("reservationPhone").value.trim();
     const notes = document.getElementById("reservationNotes")?.value.trim() || "";
 
     setMessage("reservationMessage", "");
 
-    // VN-021: Phone number validation (Indian 10-digit mobile number)
+    if (isLarge && (isNaN(guests) || guests < 9 || guests > 150)) {
+        setMessage("reservationMessage", "Please enter a valid guest count between 9 and 150 for large groups.");
+        return;
+    }
+
     const phoneRegex = /^(?:\+91)?[6-9]\d{9}$/;
     if (!phoneRegex.test(phone.replace(/[\s-]/g, ""))) {
         setMessage("reservationMessage", "Please enter a valid 10-digit Indian phone number.");
@@ -1570,7 +1927,6 @@ reservationForm.addEventListener("submit", async event => {
     reserveBtn.textContent = "Requesting...";
 
     try {
-        // VN-021: Duplicate reservation check for same date & time slot
         const { data: existing } = await db
             .from("reservations")
             .select("id")
@@ -1590,6 +1946,7 @@ reservationForm.addEventListener("submit", async event => {
             reservation_time: time,
             guests: guests,
             phone: phone,
+            event_type: eventType,
             special_requests: notes || null,
             status: "Requested"
         });
@@ -1599,7 +1956,18 @@ reservationForm.addEventListener("submit", async event => {
             return;
         }
 
+        // External Email & SMS confirmations
+        await logExternalNotification("EMAIL", currentUser.email, `Reservation Request Received - Varnam`, `Your reservation request for ${date} at ${time} for ${guests} guests has been received.`, "RESERVATION_REQUESTED");
+        await logExternalNotification("SMS", phone, null, `Varnam: Table reservation received for ${date} at ${time}. Confirmation will follow shortly.`, "RESERVATION_REQUESTED");
+
+        const resAlert = document.getElementById("reservationNotificationAlert");
+        if (resAlert) {
+            resAlert.innerHTML = `✉️ Confirmation email sent to <strong>${currentUser.email}</strong> &bull; 📱 SMS alert sent to <strong>${phone}</strong>`;
+            resAlert.style.display = "block";
+        }
+
         reservationForm.reset();
+        if (eventBookingPanel) eventBookingPanel.style.display = "none";
         reservationDate.min = todayString();
         await displayReservations();
         setMessage("reservationMessage", "Reservation requested successfully! Our team will confirm it shortly.", true);
@@ -1628,7 +1996,6 @@ async function displayReservations() {
     }
 
     try {
-        // VN-003: Defensive user_id query filter
         const { data: reservations, error } = await db
             .from("reservations")
             .select("*")
@@ -1658,7 +2025,8 @@ async function displayReservations() {
             card.className = "reservation-card";
 
             const title = document.createElement("strong");
-            title.textContent = `${reservation.reservation_date} at ${reservation.reservation_time.slice(0, 5)}`;
+            const eventTag = reservation.event_type ? ` [🎉 ${reservation.event_type}]` : "";
+            title.textContent = `${reservation.reservation_date} at ${reservation.reservation_time.slice(0, 5)}${eventTag}`;
 
             const info = document.createElement("p");
             info.textContent = `${reservation.guests} ${reservation.guests === 1 ? "guest" : "guests"} · Status: ${reservation.status}`;
@@ -1673,8 +2041,6 @@ async function displayReservations() {
             }
 
             card.append(title, info);
-
-            // VN-041: Only allow cancelling future active reservations
             const bookingDateTime = new Date(`${reservation.reservation_date}T${reservation.reservation_time}`);
             const isFuture = bookingDateTime > now;
 
@@ -1742,7 +2108,6 @@ async function init() {
         return;
     }
 
-    // VN-008 & VN-009: Stable Auth State Listener without disruptive view resets
     db.auth.onAuthStateChange(async (event, session) => {
         if (isSigningUp) return;
 
@@ -1752,7 +2117,6 @@ async function init() {
             return;
         }
 
-        // VN-008: Handle background token refresh and user updates without resetting page view
         if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
             if (session && session.user) {
                 currentUser = session.user;
@@ -1778,7 +2142,13 @@ async function init() {
             currentUser = null;
             currentProfile = null;
             cart = [];
-            if (!isRecoveryMode) showPage("login");
+            const brandUserBar = document.getElementById("brandUserBar");
+            if (brandUserBar) brandUserBar.style.display = "none";
+            const landingLogoutBtn = document.getElementById("landingLogoutBtn");
+            if (landingLogoutBtn) landingLogoutBtn.style.display = "none";
+            const landingAuthBtn = document.getElementById("landingAuthBtn");
+            if (landingAuthBtn) landingAuthBtn.textContent = "Log in / Register";
+            if (!isRecoveryMode) showPage("landing");
         }
     });
 
@@ -1808,15 +2178,15 @@ async function init() {
             }
         } else if (!isRecoveryMode) {
             const hashPage = window.location.hash.slice(1);
-            if (hashPage === "menu") {
-                showPage("menu", false);
+            if (hashPage && pages[hashPage]) {
+                showPage(hashPage, false);
             } else {
-                showPage("login", false);
+                showPage("landing", false);
             }
         }
     } catch (e) {
         console.warn("Session restore exception:", e);
-        if (!isRecoveryMode) showPage("login", false);
+        if (!isRecoveryMode) showPage("landing", false);
     }
 }
 

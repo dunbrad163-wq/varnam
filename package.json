@@ -6,7 +6,12 @@
   "scripts": {
     "start": "npx serve ."
   },
-  "keywords": ["restaurant", "food", "dining", "bar"],
+  "keywords": [
+    "restaurant",
+    "food",
+    "dining",
+    "bar"
+  ],
   "author": "Varnam",
   "license": "ISC"
 }
